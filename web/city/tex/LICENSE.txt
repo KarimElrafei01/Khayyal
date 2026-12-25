@@ -1,0 +1,12 @@
+All textures and sky.hdr: Poly Haven (polyhaven.com), CC0.
+asphalt: worn_asphalt
+asphalt2: asphalt_05
+pavers: concrete_pavers_02
+cobble: cobblestone_pavement
+plaster: grey_plaster_02
+plasterold: damaged_plaster
+concrete: concrete_wall_006
+brick: brick_wall_006
+stone: castle_brick_02_white
+iron: corrugated_iron
+sky: qwantani_dusk_2_puresky

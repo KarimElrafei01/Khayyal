@@ -1,0 +1,151 @@
+{
+ "tint": false,
+ "length": 4.54,
+ "width": 1.724,
+ "height": 1.459,
+ "heightWithRack": 1.536,
+ "wheelRadius": 0.29,
+ "wheels": [
+  {
+   "x": 0.69,
+   "y": 0.29,
+   "z": 1.25,
+   "steer": true
+  },
+  {
+   "x": -0.69,
+   "y": 0.29,
+   "z": 1.25,
+   "steer": true
+  },
+  {
+   "x": 0.69,
+   "y": 0.29,
+   "z": -1.25,
+   "steer": false
+  },
+  {
+   "x": -0.69,
+   "y": 0.29,
+   "z": -1.25,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.345,
+   "y": 0.54,
+   "z": 0.0
+  },
+  {
+   "x": -0.345,
+   "y": 0.54,
+   "z": 0.0
+  },
+  {
+   "x": 0.36,
+   "y": 0.55,
+   "z": -0.78
+  },
+  {
+   "x": -0.36,
+   "y": 0.55,
+   "z": -0.78
+  }
+ ],
+ "driverSeat": 0,
+ "triangles": {
+  "near": 19994,
+  "far": 1156
+ },
+ "notes": "The wheel mesh is the left side (+x) wheel with its hubcap facing +x: rotate the right side wheels by PI about y. Textures are linked from the GLB, so GLTFLoader finds them; tint paint/paint2 with material.color to vary copies.",
+ "textures": {
+  "sign": {
+   "map": "newtaxi-sign.png",
+   "emissiveMap": "newtaxi-sign.png"
+  },
+  "paint": {
+   "map": "newtaxi-color.png",
+   "roughnessMap": "newtaxi-surface.png",
+   "metalnessMap": "newtaxi-surface.png",
+   "normalMap": "newtaxi-normal.png",
+   "clearcoatMap": "newtaxi-surface.png"
+  },
+  "paint2": {
+   "map": "newtaxi-color.png",
+   "roughnessMap": "newtaxi-surface.png",
+   "metalnessMap": "newtaxi-surface.png",
+   "normalMap": "newtaxi-normal.png",
+   "clearcoatMap": "newtaxi-surface.png"
+  },
+  "chrome": {
+   "map": "newtaxi-color.png",
+   "roughnessMap": "newtaxi-surface.png",
+   "metalnessMap": "newtaxi-surface.png",
+   "normalMap": "newtaxi-normal.png",
+   "vertexColors": true
+  },
+  "rubber": {
+   "map": "newtaxi-color.png",
+   "roughnessMap": "newtaxi-surface.png",
+   "metalnessMap": "newtaxi-surface.png",
+   "normalMap": "newtaxi-normal.png",
+   "vertexColors": true
+  },
+  "dark": {
+   "map": "newtaxi-color.png",
+   "roughnessMap": "newtaxi-surface.png",
+   "metalnessMap": "newtaxi-surface.png",
+   "normalMap": "newtaxi-normal.png",
+   "vertexColors": true
+  },
+  "interior": {
+   "map": "newtaxi-color.png",
+   "roughnessMap": "newtaxi-surface.png",
+   "metalnessMap": "newtaxi-surface.png",
+   "normalMap": "newtaxi-normal.png",
+   "vertexColors": true
+  },
+  "wheel_rubber": {
+   "map": "newtaxi-color.png",
+   "roughnessMap": "newtaxi-surface.png",
+   "metalnessMap": "newtaxi-surface.png",
+   "normalMap": "newtaxi-normal.png",
+   "vertexColors": true
+  },
+  "wheel_chrome": {
+   "map": "newtaxi-color.png",
+   "roughnessMap": "newtaxi-surface.png",
+   "metalnessMap": "newtaxi-surface.png",
+   "normalMap": "newtaxi-normal.png",
+   "vertexColors": true
+  },
+  "wheel_dark": {
+   "map": "newtaxi-color.png",
+   "roughnessMap": "newtaxi-surface.png",
+   "metalnessMap": "newtaxi-surface.png",
+   "normalMap": "newtaxi-normal.png",
+   "vertexColors": true
+  },
+  "head": {
+   "normalMap": "newtaxi-normal.png"
+  },
+  "tail": {
+   "normalMap": "newtaxi-normal.png"
+  },
+  "indicator": {
+   "normalMap": "newtaxi-normal.png"
+  },
+  "glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "plate": {
+   "map": "newtaxi-plate.png"
+  }
+ },
+ "surfaceChannels": {
+  "r": "clearcoat amount (clean paint high, dust low)",
+  "g": "roughness",
+  "b": "metalness"
+ }
+}

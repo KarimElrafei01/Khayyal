@@ -1,0 +1,241 @@
+{
+ "length": 5.488,
+ "width": 2.032,
+ "wheelRadius": 0.355,
+ "wheels": [
+  {
+   "x": 0.855,
+   "y": 0.355,
+   "z": 1.72,
+   "steer": true
+  },
+  {
+   "x": -0.855,
+   "y": 0.355,
+   "z": 1.72,
+   "steer": true
+  },
+  {
+   "x": 0.855,
+   "y": 0.355,
+   "z": -1.45,
+   "steer": false
+  },
+  {
+   "x": -0.855,
+   "y": 0.355,
+   "z": -1.45,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.52,
+   "y": 1.05,
+   "z": 1.0
+  },
+  {
+   "x": -0.52,
+   "y": 1.05,
+   "z": 1.0
+  },
+  {
+   "x": 0.52,
+   "y": 1.05,
+   "z": -0.04
+  },
+  {
+   "x": 0.02,
+   "y": 1.05,
+   "z": -0.04
+  },
+  {
+   "x": 0.5,
+   "y": 1.05,
+   "z": -0.8
+  },
+  {
+   "x": 0.0,
+   "y": 1.05,
+   "z": -0.8
+  },
+  {
+   "x": -0.5,
+   "y": 1.05,
+   "z": -0.8
+  },
+  {
+   "x": 0.5,
+   "y": 1.05,
+   "z": -1.56
+  },
+  {
+   "x": 0.0,
+   "y": 1.05,
+   "z": -1.56
+  },
+  {
+   "x": -0.5,
+   "y": 1.05,
+   "z": -1.56
+  },
+  {
+   "x": 0.5,
+   "y": 1.05,
+   "z": -2.24
+  },
+  {
+   "x": 0.0,
+   "y": 1.05,
+   "z": -2.24
+  },
+  {
+   "x": -0.5,
+   "y": 1.05,
+   "z": -2.24
+  }
+ ],
+ "driverSeat": 0,
+ "triangles": {
+  "near": 22688,
+  "far": 1431
+ },
+ "height": 2.135,
+ "heightWithRack": 2.756,
+ "door": {
+  "x": -0.11,
+  "z": -1.1
+ },
+ "tint": false,
+ "floor": 0.6,
+ "notes_livery": "Fixed livery (white over light blue): tint false.",
+ "notes": "The wheel mesh is the left side (+x) wheel with its hubcap facing +x: rotate the right side wheels by PI about y. Textures are linked from the GLB, so GLTFLoader finds them; paint/paint2 are tinted with material.color when tint is true.",
+ "textures": {
+  "paint": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "clearcoatMap": "longvan-surface.png"
+  },
+  "paint2": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "clearcoatMap": "longvan-surface.png"
+  },
+  "chrome": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "rubber": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "dark": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "interior": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "wheel_rubber": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "wheel_chrome": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "wheel_dark": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "head": {
+   "normalMap": "longvan-normal.png"
+  },
+  "tail": {
+   "normalMap": "longvan-normal.png"
+  },
+  "indicator": {
+   "normalMap": "longvan-normal.png"
+  },
+  "glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "plate": {
+   "map": "longvan-plate.png"
+  },
+  "sign": {
+   "map": "longvan-sign.png",
+   "emissiveMap": "longvan-sign.png"
+  },
+  "door_paint": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "clearcoatMap": "longvan-surface.png"
+  },
+  "door_dark": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "door_interior": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "door_glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "door_rubber": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  },
+  "door_chrome": {
+   "map": "longvan-color.png",
+   "roughnessMap": "longvan-surface.png",
+   "metalnessMap": "longvan-surface.png",
+   "normalMap": "longvan-normal.png",
+   "vertexColors": true
+  }
+ },
+ "surfaceChannels": {
+  "r": "clearcoat amount (clean paint high, dust low)",
+  "g": "roughness",
+  "b": "metalness"
+ },
+ "doorNote": "door_* meshes are the passenger sliding door, closed; open = translate all of them by door.x (out, -x) and then door.z (back). door_paint takes the same tint as paint."
+}

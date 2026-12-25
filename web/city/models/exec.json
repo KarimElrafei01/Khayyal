@@ -1,0 +1,61 @@
+{
+ "tint": true,
+ "wear": 0.05,
+ "length": 4.976,
+ "width": 1.934,
+ "height": 1.52,
+ "heightWithRack": 1.52,
+ "wheelRadius": 0.36,
+ "wheels": [
+  {
+   "x": 0.81,
+   "y": 0.36,
+   "z": 1.55,
+   "steer": true
+  },
+  {
+   "x": -0.81,
+   "y": 0.36,
+   "z": 1.55,
+   "steer": true
+  },
+  {
+   "x": 0.81,
+   "y": 0.36,
+   "z": -1.43,
+   "steer": false
+  },
+  {
+   "x": -0.81,
+   "y": 0.36,
+   "z": -1.43,
+   "steer": false
+  }
+ ],
+ "driverSeat": 0,
+ "seats": [
+  {
+   "x": 0.38,
+   "y": 0.5900000000000001,
+   "z": 0
+  },
+  {
+   "x": -0.38,
+   "y": 0.5900000000000001,
+   "z": 0
+  }
+ ],
+ "triangles": {
+  "near": 23162,
+  "far": 1732
+ },
+ "notes": "Modern unbadged design, built by src/cars/modern_build.py.",
+ "textures": {
+  "paint": {
+   "map": "exec-color.png",
+   "roughnessMap": "exec-surface.png",
+   "metalnessMap": "exec-surface.png",
+   "normalMap": "exec-normal.png"
+  }
+ }
+}

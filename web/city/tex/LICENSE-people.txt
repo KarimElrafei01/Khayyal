@@ -1,0 +1,32 @@
+People module (web/city/people*.js, web/people/*, src/people.py, src/garments.py, src/longwear.py): assets and sources
+All third-party assets used are CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+
+Base mesh, skeleton, skin weights and macro / face morph targets
+  vendor/makehuman, vendor/makehuman2, vendor/makehuman-faces
+  Source: https://github.com/makehumancommunity/makehuman  (CC0)
+
+Asset packs
+  Listing: https://static.makehumancommunity.org/assets/assetpacks.html
+  Download: https://files.makehumancommunity.org/asset_packs/<pack>/<pack>_cc0.zip
+  (local copies in work/mhassets; only the files below end up in web/people)
+
+  makehuman_system_assets (mesh headers: "explicitly released as CC0 in september 2020")
+    clothes: male_casualsuit03 (jeans), male_casualsuit05 (shirt / jacket outfit parts), shoes01, shoes02, shoes03, shoes04
+    hair: short01, short02, short04
+    eyebrows (painted into the face texture): eyebrow001, 006, 009, 010, 012
+    eyelashes: eyelashes01, eyelashes02
+    eyes: high-poly, brown material
+    skins: the young / middleage / old male and female system skins
+  Shirts 01 (licence CC0 in each file)
+    toigo_basic_tucked_t-shirt (MRT), namuhekam_male_polo_shirt (Namuhekam), toigo_fisherman_sweater (MRT)
+  Pants 01: toigo_wool_pants (MRT, CC0)
+  Shoes 01: toigo_flats (MRT, CC0)
+  Bodyparts 05: rehmanpolanski_moustache_viking (Rehman Polanski, CC0)
+  (Glasses 01 was downloaded but nothing from it is used.)
+
+Made by the project code, no third-party source
+  galabeyas, abaya, long dresses, tunic, headscarves, skullcap, cloth weave / prints / folds, animation clips.
+  The long-garment outlines in src/robe-profiles.json were measured from the project's own earlier (round 2) models.
+
+Assets whose file header still carried an AGPL line were not used.
+No asset from outside the packs above is used.

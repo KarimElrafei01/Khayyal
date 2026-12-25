@@ -1,0 +1,204 @@
+{
+ "length": 3.484,
+ "width": 1.421,
+ "wheelRadius": 0.28,
+ "wheels": [
+  {
+   "x": 0.6,
+   "y": 0.28,
+   "z": 1.07,
+   "steer": true
+  },
+  {
+   "x": -0.6,
+   "y": 0.28,
+   "z": 1.07,
+   "steer": true
+  },
+  {
+   "x": 0.6,
+   "y": 0.28,
+   "z": -0.9,
+   "steer": false
+  },
+  {
+   "x": -0.6,
+   "y": 0.28,
+   "z": -0.9,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.335,
+   "y": 0.77,
+   "z": 0.93
+  },
+  {
+   "x": -0.335,
+   "y": 0.77,
+   "z": 0.93
+  },
+  {
+   "x": 0.4,
+   "y": 0.77,
+   "z": -0.04
+  },
+  {
+   "x": 0.04,
+   "y": 0.77,
+   "z": -0.04
+  },
+  {
+   "x": 0.34,
+   "y": 0.77,
+   "z": -0.98
+  },
+  {
+   "x": 0.0,
+   "y": 0.77,
+   "z": -0.98
+  },
+  {
+   "x": -0.34,
+   "y": 0.77,
+   "z": -0.98
+  }
+ ],
+ "driverSeat": 0,
+ "triangles": {
+  "near": 21908,
+  "far": 1068
+ },
+ "height": 1.905,
+ "heightWithRack": 1.905,
+ "door": {
+  "x": -0.1,
+  "z": -0.9
+ },
+ "tint": true,
+ "floor": 0.4,
+ "notes_livery": "Light neutral paint: tint per vehicle (white, faded cream, pale blue, silver grey...).",
+ "notes": "The wheel mesh is the left side (+x) wheel with its hubcap facing +x: rotate the right side wheels by PI about y. Textures are linked from the GLB, so GLTFLoader finds them; paint/paint2 are tinted with material.color when tint is true.",
+ "textures": {
+  "paint": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "clearcoatMap": "minivan-surface.png"
+  },
+  "paint2": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "clearcoatMap": "minivan-surface.png"
+  },
+  "chrome": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  },
+  "rubber": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  },
+  "dark": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  },
+  "interior": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  },
+  "wheel_rubber": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  },
+  "wheel_chrome": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  },
+  "wheel_dark": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  },
+  "head": {
+   "normalMap": "minivan-normal.png"
+  },
+  "tail": {
+   "normalMap": "minivan-normal.png"
+  },
+  "indicator": {
+   "normalMap": "minivan-normal.png"
+  },
+  "glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "plate": {
+   "map": "minivan-plate.png"
+  },
+  "sign": {
+   "map": "minivan-sign.png",
+   "emissiveMap": "minivan-sign.png"
+  },
+  "door_paint": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "clearcoatMap": "minivan-surface.png"
+  },
+  "door_dark": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  },
+  "door_interior": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  },
+  "door_glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "door_rubber": {
+   "map": "minivan-color.png",
+   "roughnessMap": "minivan-surface.png",
+   "metalnessMap": "minivan-surface.png",
+   "normalMap": "minivan-normal.png",
+   "vertexColors": true
+  }
+ },
+ "surfaceChannels": {
+  "r": "clearcoat amount (clean paint high, dust low)",
+  "g": "roughness",
+  "b": "metalness"
+ },
+ "doorNote": "door_* meshes are the passenger sliding door, closed; open = translate all of them by door.x (out, -x) and then door.z (back). door_paint takes the same tint as paint."
+}

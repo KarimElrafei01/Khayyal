@@ -1,0 +1,270 @@
+{
+ "length": 7.228,
+ "width": 2.11,
+ "wheelRadius": 0.415,
+ "wheels": [
+  {
+   "x": 0.905,
+   "y": 0.415,
+   "z": 2.08,
+   "steer": true
+  },
+  {
+   "x": -0.905,
+   "y": 0.415,
+   "z": 2.08,
+   "steer": true
+  },
+  {
+   "x": 0.905,
+   "y": 0.415,
+   "z": -1.6,
+   "steer": false
+  },
+  {
+   "x": -0.905,
+   "y": 0.415,
+   "z": -1.6,
+   "steer": false
+  },
+  {
+   "x": 0.665,
+   "y": 0.415,
+   "z": -1.6,
+   "steer": false
+  },
+  {
+   "x": -0.665,
+   "y": 0.415,
+   "z": -1.6,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.55,
+   "y": 1.36,
+   "z": 2.4
+  },
+  {
+   "x": 0.37,
+   "y": 1.42,
+   "z": 1.55
+  },
+  {
+   "x": 0.77,
+   "y": 1.42,
+   "z": 1.55
+  },
+  {
+   "x": 0.37,
+   "y": 1.42,
+   "z": 0.75
+  },
+  {
+   "x": 0.77,
+   "y": 1.42,
+   "z": 0.75
+  },
+  {
+   "x": -0.37,
+   "y": 1.42,
+   "z": 0.75
+  },
+  {
+   "x": -0.77,
+   "y": 1.42,
+   "z": 0.75
+  },
+  {
+   "x": 0.37,
+   "y": 1.42,
+   "z": -0.05
+  },
+  {
+   "x": 0.77,
+   "y": 1.42,
+   "z": -0.05
+  },
+  {
+   "x": -0.37,
+   "y": 1.42,
+   "z": -0.05
+  },
+  {
+   "x": -0.77,
+   "y": 1.42,
+   "z": -0.05
+  },
+  {
+   "x": 0.37,
+   "y": 1.42,
+   "z": -0.85
+  },
+  {
+   "x": 0.77,
+   "y": 1.42,
+   "z": -0.85
+  },
+  {
+   "x": -0.37,
+   "y": 1.42,
+   "z": -0.85
+  },
+  {
+   "x": -0.77,
+   "y": 1.42,
+   "z": -0.85
+  },
+  {
+   "x": 0.37,
+   "y": 1.42,
+   "z": -1.65
+  },
+  {
+   "x": 0.77,
+   "y": 1.42,
+   "z": -1.65
+  },
+  {
+   "x": -0.37,
+   "y": 1.42,
+   "z": -1.65
+  },
+  {
+   "x": -0.77,
+   "y": 1.42,
+   "z": -1.65
+  },
+  {
+   "x": 0.37,
+   "y": 1.42,
+   "z": -2.45
+  },
+  {
+   "x": 0.77,
+   "y": 1.42,
+   "z": -2.45
+  },
+  {
+   "x": 0.72,
+   "y": 1.42,
+   "z": -3.05
+  },
+  {
+   "x": 0.24,
+   "y": 1.42,
+   "z": -3.05
+  },
+  {
+   "x": -0.24,
+   "y": 1.42,
+   "z": -3.05
+  },
+  {
+   "x": -0.72,
+   "y": 1.42,
+   "z": -3.05
+  }
+ ],
+ "driverSeat": 0,
+ "triangles": {
+  "near": 26496,
+  "far": 1038
+ },
+ "height": 2.72,
+ "heightWithRack": 3.155,
+ "tint": false,
+ "door": null,
+ "notes_livery": "Fixed livery (cream, red skirt): tint false. The folding door is always open. Six wheels: the rear pairs are doubled.",
+ "notes": "The wheel mesh is the left side (+x) wheel with its hubcap facing +x: rotate the right side wheels by PI about y. Textures are linked from the GLB, so GLTFLoader finds them; paint/paint2 are tinted with material.color when tint is true.",
+ "textures": {
+  "paint": {
+   "map": "minibus-color.png",
+   "roughnessMap": "minibus-surface.png",
+   "metalnessMap": "minibus-surface.png",
+   "normalMap": "minibus-normal.png",
+   "clearcoatMap": "minibus-surface.png"
+  },
+  "paint2": {
+   "map": "minibus-color.png",
+   "roughnessMap": "minibus-surface.png",
+   "metalnessMap": "minibus-surface.png",
+   "normalMap": "minibus-normal.png",
+   "clearcoatMap": "minibus-surface.png"
+  },
+  "chrome": {
+   "map": "minibus-color.png",
+   "roughnessMap": "minibus-surface.png",
+   "metalnessMap": "minibus-surface.png",
+   "normalMap": "minibus-normal.png",
+   "vertexColors": true
+  },
+  "rubber": {
+   "map": "minibus-color.png",
+   "roughnessMap": "minibus-surface.png",
+   "metalnessMap": "minibus-surface.png",
+   "normalMap": "minibus-normal.png",
+   "vertexColors": true
+  },
+  "dark": {
+   "map": "minibus-color.png",
+   "roughnessMap": "minibus-surface.png",
+   "metalnessMap": "minibus-surface.png",
+   "normalMap": "minibus-normal.png",
+   "vertexColors": true
+  },
+  "interior": {
+   "map": "minibus-color.png",
+   "roughnessMap": "minibus-surface.png",
+   "metalnessMap": "minibus-surface.png",
+   "normalMap": "minibus-normal.png",
+   "vertexColors": true
+  },
+  "wheel_rubber": {
+   "map": "minibus-color.png",
+   "roughnessMap": "minibus-surface.png",
+   "metalnessMap": "minibus-surface.png",
+   "normalMap": "minibus-normal.png",
+   "vertexColors": true
+  },
+  "wheel_chrome": {
+   "map": "minibus-color.png",
+   "roughnessMap": "minibus-surface.png",
+   "metalnessMap": "minibus-surface.png",
+   "normalMap": "minibus-normal.png",
+   "vertexColors": true
+  },
+  "wheel_dark": {
+   "map": "minibus-color.png",
+   "roughnessMap": "minibus-surface.png",
+   "metalnessMap": "minibus-surface.png",
+   "normalMap": "minibus-normal.png",
+   "vertexColors": true
+  },
+  "head": {
+   "normalMap": "minibus-normal.png"
+  },
+  "tail": {
+   "normalMap": "minibus-normal.png"
+  },
+  "indicator": {
+   "normalMap": "minibus-normal.png"
+  },
+  "glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "plate": {
+   "map": "minibus-plate.png"
+  },
+  "sign": {
+   "map": "minibus-sign.png",
+   "emissiveMap": "minibus-sign.png"
+  }
+ },
+ "surfaceChannels": {
+  "r": "clearcoat amount (clean paint high, dust low)",
+  "g": "roughness",
+  "b": "metalness"
+ }
+}

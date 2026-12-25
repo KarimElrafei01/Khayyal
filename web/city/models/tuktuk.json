@@ -1,0 +1,94 @@
+{
+ "length": 2.691,
+ "width": 1.362,
+ "height": 1.714,
+ "wheelRadius": 0.2,
+ "wheelWidth": 0.11,
+ "tint": false,
+ "wheels": [
+  {
+   "x": 0.0,
+   "y": 0.2,
+   "z": 1.089,
+   "steer": true
+  },
+  {
+   "x": 0.56,
+   "y": 0.2,
+   "z": -0.871,
+   "steer": false
+  },
+  {
+   "x": -0.56,
+   "y": 0.2,
+   "z": -0.871,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.33,
+   "y": 0.6,
+   "z": -0.381
+  },
+  {
+   "x": 0.0,
+   "y": 0.6,
+   "z": -0.381
+  },
+  {
+   "x": -0.33,
+   "y": 0.6,
+   "z": -0.381
+  }
+ ],
+ "driverSeat": -1,
+ "hasDriver": true,
+ "driverHip": {
+  "x": 0,
+  "y": 0.66,
+  "z": 0.309
+ },
+ "triangles": {
+  "near": 17967,
+  "far": 1432
+ },
+ "notes": "Three-wheeler: wheels[0] is the single steered front wheel on the centre line (x=0), the two others are the rear pair. The wheel mesh is the left side (+x) wheel with its hub facing +x: rotate the right side wheels by PI about y. The driver (shirt, trousers, sandals) is part of the interior/skin meshes. Fixed black and yellow livery, tint false. Textures are linked from the GLB.",
+ "views": {
+  "wheel": [
+   0.0,
+   0.22,
+   1.109
+  ],
+  "lamp": [
+   0,
+   0.74,
+   1.349
+  ],
+  "driver": [
+   0,
+   1.0,
+   0.329
+  ],
+  "close": [
+   0.3,
+   0.9,
+   0.8490000000000001
+  ],
+  "tail": [
+   0,
+   0.6,
+   -1.151
+  ]
+ },
+ "textures": {
+  "paint": {
+   "map": "tuktuk-color.png",
+   "roughnessMap": "tuktuk-surface.png",
+   "metalnessMap": "tuktuk-surface.png",
+   "normalMap": "tuktuk-normal.png",
+   "clearcoatMap": "tuktuk-surface.png",
+   "vertexColors": true
+  }
+ }
+}

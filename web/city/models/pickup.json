@@ -1,0 +1,147 @@
+{
+ "length": 4.72,
+ "width": 1.711,
+ "wheelRadius": 0.325,
+ "wheels": [
+  {
+   "x": 0.7,
+   "y": 0.325,
+   "z": 1.5,
+   "steer": true
+  },
+  {
+   "x": -0.7,
+   "y": 0.325,
+   "z": 1.5,
+   "steer": true
+  },
+  {
+   "x": 0.7,
+   "y": 0.325,
+   "z": -1.25,
+   "steer": false
+  },
+  {
+   "x": -0.7,
+   "y": 0.325,
+   "z": -1.25,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.36,
+   "y": 0.62,
+   "z": -0.05
+  },
+  {
+   "x": -0.36,
+   "y": 0.62,
+   "z": -0.05
+  },
+  {
+   "x": 0.0,
+   "y": 0.62,
+   "z": -0.05
+  }
+ ],
+ "driverSeat": 0,
+ "triangles": {
+  "near": 21036,
+  "far": 929
+ },
+ "height": 1.551,
+ "heightWithRack": 1.551,
+ "tint": true,
+ "notes_livery": "Neutral light paint, tinted by the game (tint true); the load in the bed keeps its own colours.",
+ "notes": "The wheel mesh is the left side (+x) wheel with its hubcap facing +x: rotate the right side wheels by PI about y. Textures are linked from the GLB, so GLTFLoader finds them; paint/paint2 are tinted with material.color when tint is true.",
+ "textures": {
+  "paint": {
+   "map": "pickup-color.png",
+   "roughnessMap": "pickup-surface.png",
+   "metalnessMap": "pickup-surface.png",
+   "normalMap": "pickup-normal.png",
+   "clearcoatMap": "pickup-surface.png"
+  },
+  "paint2": {
+   "map": "pickup-color.png",
+   "roughnessMap": "pickup-surface.png",
+   "metalnessMap": "pickup-surface.png",
+   "normalMap": "pickup-normal.png",
+   "clearcoatMap": "pickup-surface.png"
+  },
+  "chrome": {
+   "map": "pickup-color.png",
+   "roughnessMap": "pickup-surface.png",
+   "metalnessMap": "pickup-surface.png",
+   "normalMap": "pickup-normal.png",
+   "vertexColors": true
+  },
+  "rubber": {
+   "map": "pickup-color.png",
+   "roughnessMap": "pickup-surface.png",
+   "metalnessMap": "pickup-surface.png",
+   "normalMap": "pickup-normal.png",
+   "vertexColors": true
+  },
+  "dark": {
+   "map": "pickup-color.png",
+   "roughnessMap": "pickup-surface.png",
+   "metalnessMap": "pickup-surface.png",
+   "normalMap": "pickup-normal.png",
+   "vertexColors": true
+  },
+  "interior": {
+   "map": "pickup-color.png",
+   "roughnessMap": "pickup-surface.png",
+   "metalnessMap": "pickup-surface.png",
+   "normalMap": "pickup-normal.png",
+   "vertexColors": true
+  },
+  "wheel_rubber": {
+   "map": "pickup-color.png",
+   "roughnessMap": "pickup-surface.png",
+   "metalnessMap": "pickup-surface.png",
+   "normalMap": "pickup-normal.png",
+   "vertexColors": true
+  },
+  "wheel_chrome": {
+   "map": "pickup-color.png",
+   "roughnessMap": "pickup-surface.png",
+   "metalnessMap": "pickup-surface.png",
+   "normalMap": "pickup-normal.png",
+   "vertexColors": true
+  },
+  "wheel_dark": {
+   "map": "pickup-color.png",
+   "roughnessMap": "pickup-surface.png",
+   "metalnessMap": "pickup-surface.png",
+   "normalMap": "pickup-normal.png",
+   "vertexColors": true
+  },
+  "head": {
+   "normalMap": "pickup-normal.png"
+  },
+  "tail": {
+   "normalMap": "pickup-normal.png"
+  },
+  "indicator": {
+   "normalMap": "pickup-normal.png"
+  },
+  "glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "plate": {
+   "map": "pickup-plate.png"
+  },
+  "sign": {
+   "map": "pickup-sign.png",
+   "emissiveMap": "pickup-sign.png"
+  }
+ },
+ "surfaceChannels": {
+  "r": "clearcoat amount (clean paint high, dust low)",
+  "g": "roughness",
+  "b": "metalness"
+ }
+}

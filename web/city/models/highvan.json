@@ -1,0 +1,202 @@
+{
+ "length": 5.49,
+ "width": 1.89,
+ "wheelRadius": 0.345,
+ "wheels": [
+  {
+   "x": 0.815,
+   "y": 0.345,
+   "z": 1.68,
+   "steer": true
+  },
+  {
+   "x": -0.815,
+   "y": 0.345,
+   "z": 1.68,
+   "steer": true
+  },
+  {
+   "x": 0.815,
+   "y": 0.345,
+   "z": -1.43,
+   "steer": false
+  },
+  {
+   "x": -0.815,
+   "y": 0.345,
+   "z": -1.43,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.45,
+   "y": 0.92,
+   "z": 1.15
+  },
+  {
+   "x": -0.45,
+   "y": 0.92,
+   "z": 1.15
+  },
+  {
+   "x": 0.6,
+   "y": 0.94,
+   "z": 0.24
+  },
+  {
+   "x": 0.14,
+   "y": 0.94,
+   "z": 0.24
+  },
+  {
+   "x": -0.62,
+   "y": 0.94,
+   "z": -0.56
+  },
+  {
+   "x": 0.6,
+   "y": 0.94,
+   "z": -0.56
+  },
+  {
+   "x": 0.14,
+   "y": 0.94,
+   "z": -0.56
+  },
+  {
+   "x": 0.6,
+   "y": 0.94,
+   "z": -1.36
+  },
+  {
+   "x": 0.14,
+   "y": 0.94,
+   "z": -1.36
+  },
+  {
+   "x": -0.62,
+   "y": 0.94,
+   "z": -1.36
+  },
+  {
+   "x": 0.62,
+   "y": 0.94,
+   "z": -2.12
+  },
+  {
+   "x": 0.16,
+   "y": 0.94,
+   "z": -2.12
+  },
+  {
+   "x": -0.3,
+   "y": 0.94,
+   "z": -2.12
+  },
+  {
+   "x": -0.7,
+   "y": 0.94,
+   "z": -2.12
+  }
+ ],
+ "driverSeat": 0,
+ "triangles": {
+  "near": 21998,
+  "far": 1184
+ },
+ "height": 2.293,
+ "heightWithRack": 2.517,
+ "tint": true,
+ "door": {
+  "x": -0.15,
+  "z": -1.12
+ },
+ "notes_livery": "Near-white paint with a thin blue band: tint true. Meshes door_* are the sliding door (right side), closed; move by door.x, door.z to open.",
+ "notes": "The wheel mesh is the left side (+x) wheel with its hubcap facing +x: rotate the right side wheels by PI about y. Textures are linked from the GLB, so GLTFLoader finds them; paint/paint2 are tinted with material.color when tint is true.",
+ "textures": {
+  "paint": {
+   "map": "highvan-color.png",
+   "roughnessMap": "highvan-surface.png",
+   "metalnessMap": "highvan-surface.png",
+   "normalMap": "highvan-normal.png",
+   "clearcoatMap": "highvan-surface.png"
+  },
+  "paint2": {
+   "map": "highvan-color.png",
+   "roughnessMap": "highvan-surface.png",
+   "metalnessMap": "highvan-surface.png",
+   "normalMap": "highvan-normal.png",
+   "clearcoatMap": "highvan-surface.png"
+  },
+  "chrome": {
+   "map": "highvan-color.png",
+   "roughnessMap": "highvan-surface.png",
+   "metalnessMap": "highvan-surface.png",
+   "normalMap": "highvan-normal.png",
+   "vertexColors": true
+  },
+  "rubber": {
+   "map": "highvan-color.png",
+   "roughnessMap": "highvan-surface.png",
+   "metalnessMap": "highvan-surface.png",
+   "normalMap": "highvan-normal.png",
+   "vertexColors": true
+  },
+  "dark": {
+   "map": "highvan-color.png",
+   "roughnessMap": "highvan-surface.png",
+   "metalnessMap": "highvan-surface.png",
+   "normalMap": "highvan-normal.png",
+   "vertexColors": true
+  },
+  "interior": {
+   "map": "highvan-color.png",
+   "roughnessMap": "highvan-surface.png",
+   "metalnessMap": "highvan-surface.png",
+   "normalMap": "highvan-normal.png",
+   "vertexColors": true
+  },
+  "wheel_rubber": {
+   "map": "highvan-color.png",
+   "roughnessMap": "highvan-surface.png",
+   "metalnessMap": "highvan-surface.png",
+   "normalMap": "highvan-normal.png",
+   "vertexColors": true
+  },
+  "wheel_chrome": {
+   "map": "highvan-color.png",
+   "roughnessMap": "highvan-surface.png",
+   "metalnessMap": "highvan-surface.png",
+   "normalMap": "highvan-normal.png",
+   "vertexColors": true
+  },
+  "wheel_dark": {
+   "map": "highvan-color.png",
+   "roughnessMap": "highvan-surface.png",
+   "metalnessMap": "highvan-surface.png",
+   "normalMap": "highvan-normal.png",
+   "vertexColors": true
+  },
+  "head": {
+   "normalMap": "highvan-normal.png"
+  },
+  "tail": {
+   "normalMap": "highvan-normal.png"
+  },
+  "indicator": {
+   "normalMap": "highvan-normal.png"
+  },
+  "glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "plate": {
+   "map": "highvan-plate.png"
+  }
+ },
+ "surfaceChannels": {
+  "r": "clearcoat amount (clean paint high, dust low)",
+  "g": "roughness",
+  "b": "metalness"
+ }
+}

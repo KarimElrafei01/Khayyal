@@ -1,0 +1,187 @@
+{
+ "length": 4.734,
+ "width": 1.699,
+ "wheelRadius": 0.325,
+ "wheels": [
+  {
+   "x": 0.715,
+   "y": 0.325,
+   "z": 1.42,
+   "steer": true
+  },
+  {
+   "x": -0.715,
+   "y": 0.325,
+   "z": 1.42,
+   "steer": true
+  },
+  {
+   "x": 0.715,
+   "y": 0.325,
+   "z": -1.02,
+   "steer": false
+  },
+  {
+   "x": -0.715,
+   "y": 0.325,
+   "z": -1.02,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.38,
+   "y": 0.62,
+   "z": 1.18
+  },
+  {
+   "x": -0.38,
+   "y": 0.62,
+   "z": 1.18
+  },
+  {
+   "x": 0.52,
+   "y": 0.58,
+   "z": 0.36
+  },
+  {
+   "x": 0.0,
+   "y": 0.58,
+   "z": 0.36
+  },
+  {
+   "x": -0.52,
+   "y": 0.58,
+   "z": 0.36
+  },
+  {
+   "x": 0.52,
+   "y": 0.58,
+   "z": -0.52
+  },
+  {
+   "x": 0.0,
+   "y": 0.58,
+   "z": -0.52
+  },
+  {
+   "x": -0.52,
+   "y": 0.58,
+   "z": -0.52
+  },
+  {
+   "x": 0.52,
+   "y": 0.58,
+   "z": -1.4
+  },
+  {
+   "x": 0.0,
+   "y": 0.58,
+   "z": -1.4
+  },
+  {
+   "x": -0.52,
+   "y": 0.58,
+   "z": -1.4
+  }
+ ],
+ "driverSeat": 0,
+ "triangles": {
+  "near": 19406,
+  "far": 1151
+ },
+ "height": 1.982,
+ "heightWithRack": 2.242,
+ "tint": false,
+ "notes_livery": "Fixed livery (white over blue, white stripe): tint false.",
+ "notes": "The wheel mesh is the left side (+x) wheel with its hubcap facing +x: rotate the right side wheels by PI about y. Textures are linked from the GLB, so GLTFLoader finds them; paint/paint2 are tinted with material.color when tint is true.",
+ "textures": {
+  "paint": {
+   "map": "microbus-color.png",
+   "roughnessMap": "microbus-surface.png",
+   "metalnessMap": "microbus-surface.png",
+   "normalMap": "microbus-normal.png",
+   "clearcoatMap": "microbus-surface.png"
+  },
+  "paint2": {
+   "map": "microbus-color.png",
+   "roughnessMap": "microbus-surface.png",
+   "metalnessMap": "microbus-surface.png",
+   "normalMap": "microbus-normal.png",
+   "clearcoatMap": "microbus-surface.png"
+  },
+  "chrome": {
+   "map": "microbus-color.png",
+   "roughnessMap": "microbus-surface.png",
+   "metalnessMap": "microbus-surface.png",
+   "normalMap": "microbus-normal.png",
+   "vertexColors": true
+  },
+  "rubber": {
+   "map": "microbus-color.png",
+   "roughnessMap": "microbus-surface.png",
+   "metalnessMap": "microbus-surface.png",
+   "normalMap": "microbus-normal.png",
+   "vertexColors": true
+  },
+  "dark": {
+   "map": "microbus-color.png",
+   "roughnessMap": "microbus-surface.png",
+   "metalnessMap": "microbus-surface.png",
+   "normalMap": "microbus-normal.png",
+   "vertexColors": true
+  },
+  "interior": {
+   "map": "microbus-color.png",
+   "roughnessMap": "microbus-surface.png",
+   "metalnessMap": "microbus-surface.png",
+   "normalMap": "microbus-normal.png",
+   "vertexColors": true
+  },
+  "wheel_rubber": {
+   "map": "microbus-color.png",
+   "roughnessMap": "microbus-surface.png",
+   "metalnessMap": "microbus-surface.png",
+   "normalMap": "microbus-normal.png",
+   "vertexColors": true
+  },
+  "wheel_chrome": {
+   "map": "microbus-color.png",
+   "roughnessMap": "microbus-surface.png",
+   "metalnessMap": "microbus-surface.png",
+   "normalMap": "microbus-normal.png",
+   "vertexColors": true
+  },
+  "wheel_dark": {
+   "map": "microbus-color.png",
+   "roughnessMap": "microbus-surface.png",
+   "metalnessMap": "microbus-surface.png",
+   "normalMap": "microbus-normal.png",
+   "vertexColors": true
+  },
+  "head": {
+   "normalMap": "microbus-normal.png"
+  },
+  "tail": {
+   "normalMap": "microbus-normal.png"
+  },
+  "indicator": {
+   "normalMap": "microbus-normal.png"
+  },
+  "glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "plate": {
+   "map": "microbus-plate.png"
+  },
+  "sign": {
+   "map": "microbus-sign.png",
+   "emissiveMap": "microbus-sign.png"
+  }
+ },
+ "surfaceChannels": {
+  "r": "clearcoat amount (clean paint high, dust low)",
+  "g": "roughness",
+  "b": "metalness"
+ }
+}

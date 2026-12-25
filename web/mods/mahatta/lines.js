@@ -1,0 +1,28 @@
+// What people at the station say: [Egyptian Arabic, English]. Destination order as SHOUT in town/mawqaf.js.
+export const DESTS = [['رمسيس', 'Ramses'], ['الجيزة', 'Giza'], ['العباسية', 'Abbasia'], ['المرج', 'El Marg'], ['حلوان', 'Helwan'], ['إمبابة', 'Imbaba'], ['السيدة', 'Sayeda'], ['العتبة', 'Ataba']];
+export const L = {
+  collect: d => [`${DESTS[d][0]}! ${DESTS[d][0]}! اركب`, `${DESTS[d][1]}! ${DESTS[d][1]}! Get in`],
+  one: d => [`نفر واحد ${DESTS[d][0]}`, `One seat left for ${DESTS[d][1]}`],
+  turn: d => [`دورك يا أسطى، حمّل ${DESTS[d][0]}`, `Your turn, driver: load for ${DESTS[d][1]}`],
+  inHere: d => [`تعالى هنا يا أسطى، ${DESTS[d][0]}`, `Over here, driver: ${DESTS[d][1]}`],
+  fee: ['الكارتة يا أسطى', 'The station fee, driver'], paid: ['خد يا ريس', 'Here you go, boss'],
+  go: ['يلا توكل على الله', 'Off you go'], noted: ['اتسجلت.. اطلع', 'Noted. Roll out'],
+  hoot: ['وسّع يا كابتن!', 'Make way, captain!'], tea: ['شاي تقيل يا عم فتحي', 'Strong tea, Fathy'],
+  scold: [['العربية دي تتمسح، مش جراج هو', 'Wipe that van down, this is no garage'], ['متركنش في النص يا أسطى', 'Do not park in the middle, driver'], ['الدور دور، محدش هيعدي حد', 'The turn is the turn, nobody jumps it']],
+  chat: [['البنزين غلي تاني', 'Petrol has gone up again'], ['صباح الفل يا ريس', 'Morning, boss'], ['خلّي الباب مفتوح', 'Leave the door open']],
+  turnFight: [['ده دوري أنا يا عم!', 'That was MY turn!'], ['دورك إيه؟ أنا واقف من الصبح!', 'Your turn? I have waited since morning!'], ['إنت بتستعبط؟', 'Are you playing dumb?'], ['ما تزقش! ما تزقش!', 'Do not shove me!'], ['امسكوني عليه!', 'Hold me back from him!'], ['قول للريس!', 'Ask the boss!']],
+  crowd: [['صلوا على النبي يا جماعة', 'Calm down, people'], ['حد ينده الريس', 'Somebody call the boss'], ['خلاص بقى يا أسطى', 'Enough now, driver']],
+  run: ['بس! بس إنت وهو!', 'Stop it, both of you!'],
+  verdict: ['الدور دور الأسطى سيد، واللي مش عاجبه يروّح', 'It is Sayed\'s turn. Whoever objects can go home'],
+  kiss: ['حقك على راسي يا أخويا', 'Forgive me, brother'], kiss2: ['خلاص، حصل خير', 'It is over, no harm done'],
+  send: ['إنت.. روّح النهارده', 'You: go home for today'], sent: ['ماشي يا ريس، ماشي', 'Fine, boss, fine'],
+  angry: ['مش لاعب! أنا ماشي', 'That is it, I am leaving!'],
+  hero: ['بس يا رجالة، اهدوا', 'Easy, men, easy'], tied: ['إيه ده؟ فكّوني!', 'What is this? Untie me!'], boom: ['يا ساتر يا رب!', 'Good heavens!'],
+  thanks: ['تسلم يا بطل، الشاي على حسابي', 'Bless you, hero: tea is on the house'],
+  greet: [['صباح الفل يا بطل!', 'Morning, hero!'], ['منور الموقف يا كبير', 'You light up the station, chief'], ['اتفضل شاي يا بطل', 'Have some tea, hero']],
+  offerCall: ['عايز منادي.. تنده معايا؟', 'I need a caller. Shout with me?'], offerBring: ['في ركاب تايهين.. هاتهم العربية', 'Some riders are lost. Bring them to the van?'], offerPush: ['السوزوكي دي عطلانة.. زقها معانا', 'That Suzuki will not start. Give it a push?'],
+  none: ['استنى شوية، مفيش عربية بتحمل', 'Hold on, nothing is loading yet'], later: ['معلش، المرة الجاية', 'Never mind, next time'],
+  good: ['أيوه كده!', 'That is it!'], done: ['عاش! خد حقك', 'Well done! Here is your share'],
+  follow: ['ماشي، وراك', 'Right, behind you'], lost: ['يا ابني، العربية دي فين؟', 'Son, where is that van?'],
+  push: ['زق! زق كمان', 'Push! More!'], started: ['دوّرت! تسلم إيدك', 'It started! Bless your hands'],
+};

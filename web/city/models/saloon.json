@@ -1,0 +1,147 @@
+{
+ "tint": true,
+ "length": 4.372,
+ "width": 1.687,
+ "height": 1.389,
+ "heightWithRack": 1.389,
+ "wheelRadius": 0.29,
+ "wheels": [
+  {
+   "x": 0.69,
+   "y": 0.29,
+   "z": 1.245,
+   "steer": true
+  },
+  {
+   "x": -0.69,
+   "y": 0.29,
+   "z": 1.245,
+   "steer": true
+  },
+  {
+   "x": 0.69,
+   "y": 0.29,
+   "z": -1.235,
+   "steer": false
+  },
+  {
+   "x": -0.69,
+   "y": 0.29,
+   "z": -1.235,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.345,
+   "y": 0.54,
+   "z": 0.0
+  },
+  {
+   "x": -0.345,
+   "y": 0.54,
+   "z": 0.0
+  },
+  {
+   "x": 0.36,
+   "y": 0.55,
+   "z": -0.78
+  },
+  {
+   "x": -0.36,
+   "y": 0.55,
+   "z": -0.78
+  }
+ ],
+ "driverSeat": 0,
+ "triangles": {
+  "near": 19767,
+  "far": 1131
+ },
+ "notes": "The wheel mesh is the left side (+x) wheel with its hubcap facing +x: rotate the right side wheels by PI about y. Textures are linked from the GLB, so GLTFLoader finds them; tint paint/paint2 with material.color to vary copies.",
+ "textures": {
+  "paint": {
+   "map": "saloon-color.png",
+   "roughnessMap": "saloon-surface.png",
+   "metalnessMap": "saloon-surface.png",
+   "normalMap": "saloon-normal.png",
+   "clearcoatMap": "saloon-surface.png"
+  },
+  "paint2": {
+   "map": "saloon-color.png",
+   "roughnessMap": "saloon-surface.png",
+   "metalnessMap": "saloon-surface.png",
+   "normalMap": "saloon-normal.png",
+   "clearcoatMap": "saloon-surface.png"
+  },
+  "chrome": {
+   "map": "saloon-color.png",
+   "roughnessMap": "saloon-surface.png",
+   "metalnessMap": "saloon-surface.png",
+   "normalMap": "saloon-normal.png",
+   "vertexColors": true
+  },
+  "rubber": {
+   "map": "saloon-color.png",
+   "roughnessMap": "saloon-surface.png",
+   "metalnessMap": "saloon-surface.png",
+   "normalMap": "saloon-normal.png",
+   "vertexColors": true
+  },
+  "dark": {
+   "map": "saloon-color.png",
+   "roughnessMap": "saloon-surface.png",
+   "metalnessMap": "saloon-surface.png",
+   "normalMap": "saloon-normal.png",
+   "vertexColors": true
+  },
+  "interior": {
+   "map": "saloon-color.png",
+   "roughnessMap": "saloon-surface.png",
+   "metalnessMap": "saloon-surface.png",
+   "normalMap": "saloon-normal.png",
+   "vertexColors": true
+  },
+  "wheel_rubber": {
+   "map": "saloon-color.png",
+   "roughnessMap": "saloon-surface.png",
+   "metalnessMap": "saloon-surface.png",
+   "normalMap": "saloon-normal.png",
+   "vertexColors": true
+  },
+  "wheel_chrome": {
+   "map": "saloon-color.png",
+   "roughnessMap": "saloon-surface.png",
+   "metalnessMap": "saloon-surface.png",
+   "normalMap": "saloon-normal.png",
+   "vertexColors": true
+  },
+  "wheel_dark": {
+   "map": "saloon-color.png",
+   "roughnessMap": "saloon-surface.png",
+   "metalnessMap": "saloon-surface.png",
+   "normalMap": "saloon-normal.png",
+   "vertexColors": true
+  },
+  "head": {
+   "normalMap": "saloon-normal.png"
+  },
+  "tail": {
+   "normalMap": "saloon-normal.png"
+  },
+  "indicator": {
+   "normalMap": "saloon-normal.png"
+  },
+  "glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "plate": {
+   "map": "saloon-plate.png"
+  }
+ },
+ "surfaceChannels": {
+  "r": "clearcoat amount (clean paint high, dust low)",
+  "g": "roughness",
+  "b": "metalness"
+ }
+}

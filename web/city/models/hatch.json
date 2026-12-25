@@ -1,0 +1,147 @@
+{
+ "tint": true,
+ "length": 3.65,
+ "width": 1.55,
+ "height": 1.408,
+ "heightWithRack": 1.408,
+ "wheelRadius": 0.27,
+ "wheels": [
+  {
+   "x": 0.655,
+   "y": 0.27,
+   "z": 1.08,
+   "steer": true
+  },
+  {
+   "x": -0.655,
+   "y": 0.27,
+   "z": 1.08,
+   "steer": true
+  },
+  {
+   "x": 0.655,
+   "y": 0.27,
+   "z": -1.15,
+   "steer": false
+  },
+  {
+   "x": -0.655,
+   "y": 0.27,
+   "z": -1.15,
+   "steer": false
+  }
+ ],
+ "seats": [
+  {
+   "x": 0.345,
+   "y": 0.54,
+   "z": 0.0
+  },
+  {
+   "x": -0.345,
+   "y": 0.54,
+   "z": 0.0
+  },
+  {
+   "x": 0.36,
+   "y": 0.55,
+   "z": -0.62
+  },
+  {
+   "x": -0.36,
+   "y": 0.55,
+   "z": -0.62
+  }
+ ],
+ "driverSeat": 0,
+ "triangles": {
+  "near": 18960,
+  "far": 1069
+ },
+ "notes": "The wheel mesh is the left side (+x) wheel with its hubcap facing +x: rotate the right side wheels by PI about y. Textures are linked from the GLB, so GLTFLoader finds them; tint paint/paint2 with material.color to vary copies.",
+ "textures": {
+  "paint": {
+   "map": "hatch-color.png",
+   "roughnessMap": "hatch-surface.png",
+   "metalnessMap": "hatch-surface.png",
+   "normalMap": "hatch-normal.png",
+   "clearcoatMap": "hatch-surface.png"
+  },
+  "paint2": {
+   "map": "hatch-color.png",
+   "roughnessMap": "hatch-surface.png",
+   "metalnessMap": "hatch-surface.png",
+   "normalMap": "hatch-normal.png",
+   "clearcoatMap": "hatch-surface.png"
+  },
+  "chrome": {
+   "map": "hatch-color.png",
+   "roughnessMap": "hatch-surface.png",
+   "metalnessMap": "hatch-surface.png",
+   "normalMap": "hatch-normal.png",
+   "vertexColors": true
+  },
+  "rubber": {
+   "map": "hatch-color.png",
+   "roughnessMap": "hatch-surface.png",
+   "metalnessMap": "hatch-surface.png",
+   "normalMap": "hatch-normal.png",
+   "vertexColors": true
+  },
+  "dark": {
+   "map": "hatch-color.png",
+   "roughnessMap": "hatch-surface.png",
+   "metalnessMap": "hatch-surface.png",
+   "normalMap": "hatch-normal.png",
+   "vertexColors": true
+  },
+  "interior": {
+   "map": "hatch-color.png",
+   "roughnessMap": "hatch-surface.png",
+   "metalnessMap": "hatch-surface.png",
+   "normalMap": "hatch-normal.png",
+   "vertexColors": true
+  },
+  "wheel_rubber": {
+   "map": "hatch-color.png",
+   "roughnessMap": "hatch-surface.png",
+   "metalnessMap": "hatch-surface.png",
+   "normalMap": "hatch-normal.png",
+   "vertexColors": true
+  },
+  "wheel_chrome": {
+   "map": "hatch-color.png",
+   "roughnessMap": "hatch-surface.png",
+   "metalnessMap": "hatch-surface.png",
+   "normalMap": "hatch-normal.png",
+   "vertexColors": true
+  },
+  "wheel_dark": {
+   "map": "hatch-color.png",
+   "roughnessMap": "hatch-surface.png",
+   "metalnessMap": "hatch-surface.png",
+   "normalMap": "hatch-normal.png",
+   "vertexColors": true
+  },
+  "head": {
+   "normalMap": "hatch-normal.png"
+  },
+  "tail": {
+   "normalMap": "hatch-normal.png"
+  },
+  "indicator": {
+   "normalMap": "hatch-normal.png"
+  },
+  "glass": {
+   "vertexColors": "rgba, dust towards the lower edge"
+  },
+  "plate": {
+   "map": "hatch-plate.png"
+  }
+ },
+ "surfaceChannels": {
+  "r": "clearcoat amount (clean paint high, dust low)",
+  "g": "roughness",
+  "b": "metalness"
+ }
+}

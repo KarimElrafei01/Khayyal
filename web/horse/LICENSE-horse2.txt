@@ -1,0 +1,9 @@
+horse2 licence and sources
+==========================
+Base mesh and animation: web/horse/horse.glb (unchanged), "Horse" from Poly Pizza,
+https://poly.pizza/m/bEdE4rmZy9 , licence CC0 1.0 Universal (public domain),
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Everything else (coat, hair, hoof, eye, leather, brass and cloth surfaces, the
+bridle, saddle cloth and saddle geometry) is generated in code at load time with
+seeded randomness. No textures or other assets were downloaded.
