@@ -4,6 +4,8 @@ A 3D superhero game set in Cairo that runs in the browser. Three.js, plain ES mo
 
 For anything visual, also load the `threejs-realism` skill (`.claude/skills/threejs-realism`).
 
+To build or refine a face from videos or pictures, load `face-from-references` (`.claude/skills/face-from-references`). Finished characters that are not in the game live in `web/characters/`.
+
 ## Product direction
 
 - Movement is the heart of the game. Order of importance: 60 fps, light cables (swing and zip), a city that reacts, opponents that fight back, then small challenges.

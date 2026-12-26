@@ -30,12 +30,17 @@ There is nothing to install or build. Stop the game with Ctrl + C in the termina
 | T, Y | Next time of day, Ramadan on or off |
 | C, Q, M | Camera behind, slow motion, sound |
 
+## Characters on their own
+
+`web/characters/bearded-man`: a detailed character kept separate from the game, with a viewer and a `.glb` file. See its README.
+
 ## Credits
 
 - [three.js](https://threejs.org), MIT licence (`node_modules/three/LICENSE`)
 - Horse: Poly Pizza, CC0 (`web/horse/LICENSE.txt`)
 - Street and wall textures, sky: Poly Haven, CC0 (`web/city/tex/LICENSE.txt`)
 - People: MakeHuman and its asset packs, CC0 (`web/city/tex/LICENSE-people.txt`)
+- Bearded man: body, suit and boots from MakeHuman and its asset packs, CC0; the face is an imaginary, AI-generated person
 
 The person on the "بتفكر في إيه؟" billboard, the election banners and the small posters is a real person: do not reuse or repost those photos.
 
