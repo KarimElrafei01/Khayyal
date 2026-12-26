@@ -1,0 +1,8 @@
+plate = extrude2d(fillet2d([(-0.028,-0.03),(0.028,-0.03),(0.028,0.03),(-0.028,0.03)], r=0.006), -0.008, 0.0, plane="xz")
+  | mat("steel", color=(0.55,0.57,0.6), metallic=0.95, roughness=0.32) | smooth(40)
+disc = torus(0.018, 0.004) | rot(90,0,0) | move(0,-0.009,0)
+  | mat("brass", color=(0.78,0.57,0.22), metallic=0.95, roughness=0.3) | smooth(40)
+dot = sphere(0.009, at=(0,-0.009,0))
+  | mat("brass", color=(0.78,0.57,0.22), metallic=0.95, roughness=0.3) | smooth(40)
+corner = union([sphere(0.0038, at=(-0.021,-0.009,-0.023)),sphere(0.0038, at=(-0.021,-0.009,0.023)),sphere(0.0038, at=(0.021,-0.009,-0.023)),sphere(0.0038, at=(0.021,-0.009,0.023))])
+  | mat("brass", color=(0.78,0.57,0.22), metallic=0.95, roughness=0.3) | smooth(40)

@@ -1,0 +1,6 @@
+# hanging tassel: cap, bound neck, a skirt of threads. Hangs along -Z from the origin
+cap = revolve([(0,0.0),(0.006,0.0),(0.011,-0.006),(0.013,-0.016),(0.010,-0.022),(0,-0.022)], segs=10) | mat("metal", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.3)
+loop = torus(0.0065, 0.0018, segs=8, rings=4) | rot(90,0,0) | move(0,0,0.005) | mat("metal", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.3)
+def _th(a, r) = sheet([[(0.007*cos(a-0.25)*r, 0.007*sin(a-0.25)*r, -0.020), (0.007*cos(a+0.25)*r, 0.007*sin(a+0.25)*r, -0.020)], [(0.013*cos(a-0.2)*r, 0.013*sin(a-0.2)*r, -0.048), (0.013*cos(a+0.2)*r, 0.013*sin(a+0.2)*r, -0.048)], [(0.016*cos(a-0.08)*r, 0.016*sin(a-0.08)*r, -0.082 - 0.006*sin(3*a)), (0.016*cos(a+0.08)*r, 0.016*sin(a+0.08)*r, -0.082 - 0.006*sin(3*a))]], t=0.0016)
+threads = union([_th(2*pi*i/11, 1.0) for i in range(11)] + [_th(2*pi*(i+0.5)/5, 0.55) for i in range(5)]) | mat("thread", color=(0.55,0.04,0.05), metallic=0.0, roughness=0.75)
+core = cone(0.007, 0.011, 0.05, segs=8, z0=-0.07) | mat("thread", color=(0.55,0.04,0.05), metallic=0.0, roughness=0.75)

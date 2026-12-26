@@ -1,0 +1,4 @@
+# one scale of squamata: 36 x 46 mm, rounded foot, raised midrib. X across, Y up (0 = top), Z lift. Hangs toward -Y. Kept light: hundreds are used
+_o = [(-0.018,0.0),(0.018,0.0),(0.018,-0.026),(0.014,-0.038),(0,-0.047),(-0.014,-0.038),(-0.018,-0.026)]
+body = extrude2d(_o, 0.0, 0.0022) | mat("metal", color=(0.75,0.55,0.3), metallic=1.0, roughness=0.3)
+rib = sheet([[(-0.004,-0.006,0.0018),(0,-0.006,0.0050),(0.004,-0.006,0.0018)],[(-0.004,-0.040,0.0018),(0,-0.040,0.0042),(0.004,-0.040,0.0018)]], t=0.0008) | mat("metal", color=(0.75,0.55,0.3), metallic=1.0, roughness=0.3)

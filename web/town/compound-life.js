@@ -19,7 +19,7 @@ export async function makeLife(ctx) {
   const group = new THREE.Group(); group.name = 'compound'; S.add(group);
   const solid = solids(city), kit = await loadCompound(S), gate = makeGate(group, solid, kit), list = [];
   const inView = (x, z, r = 2) => { const c = ctx.cam, v = new THREE.Vector3(x, 1, z).project(c); return v.z < 1 && abs(v.x) < 1 + r * .05 && abs(v.y) < 1.2; };
-  const cars = await makeCars(group, solid, gate, ctx, { list, inView });
+  const traffic = { list, inView }, cars = await makeCars(group, solid, gate, ctx, traffic);
   // ---------- people
   let uid = 500;
   const person = (name, x, z, yaw, clip, o = {}) => { const look = makeLook(name, R, true), p = newPerson(assets, names.indexOf(name), look, { name, id: uid++, x, z, yaw, y: o.y ?? Y, face: 0, rate: 1, ...o });
@@ -61,7 +61,8 @@ export async function makeLife(ctx) {
   person('man_polo', 263.4, -122.2, -PI / 2, 'vendor', { top: 0xf0f0ec }); person('woman_tunic', 264.6, -123.3, -1.0, 'talk'); person('girl_long', 261.8, -123.6, .7, 'idle', { scale: .8 });
   person('woman_dress', 235.8, -122.8, 1.9, 'idle'); person('man_tee', 222.6, -64.4, 2.6, 'idle'); person('youth_hoodie', 221.6, -66.4, .6, 'idle', { scale: .62 }); person('girl_bun', 220.4, -64.8, 1.9, 'phone', { face: 4 });
   for (const [cz, f, i, n, clip] of [[-97, 1, 2, 'man_tee', 'sip'], [-97, 2, 1, 'woman_dress', 'idle'], [-59, 1, 0, 'girl_bun', 'phone'], [-135, 2, 3, 'man_polo', 'idle']]) person(n, 198.75, cz - (-12.1 + i * 5 + 1.75), PI / 2, clip, { y: Y + f * 3.2 + .08, cup: clip === 'sip', fixed: true });
-  const cartM = makeCart(kit); group.add(cartM.group); const cart = { a: -PI / 2, off: -1.3, v: 0, x: 0, z: 0, yaw: 0, box: solid.add(0, 0, .65, 1.2, Y, Y + 2), wheel: 0 };
+  const cartM = makeCart(kit); group.add(cartM.group); const cart = { a: -PI / 2, off: -1.3, v: 0, x: 0, z: 0, yaw: 0, box: solid.add(0, 0, .65, 1.2, Y, Y + 2), wheel: 0, aside: false, face: 0, back: 0 };
+  traffic.cart = cart;   // the residents' cars see the cart as a car
 
   const atWheel = cars.movers.map((m, i) => person(['man_polo', 'girl_bob', 'man_tee'][i], m.x, m.z, m.yaw, 'sit', { car: m }));
   const crowd = makeCrowdMeshes(group, assets, list, { lodDist: 14, farDist: 125, own: true }), wear = makeWear(crowd.group, assets, list);
@@ -73,7 +74,7 @@ export async function makeLife(ctx) {
   const items = attach(group, assets, list, gate.mat);
   // water from the gardener's hose
   const drops = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(90 * 3), 3)), new THREE.PointsMaterial({ color: 0xbfe4f4, size: .035, transparent: true, opacity: .8 })); drops.frustumCulled = false; group.add(drops);
-  { const b = bag(); b.tube([[252.5, Y + .9, -69.9], [252.9, Y + .1, -70.3], [254.2, Y + .03, -70.9], [255.5, Y + .03, -69.6], [256.6, Y + .03, -70.2]], .022, 0x2f7a3a, 40); b.torus(.2, .05, 0x2f7a3a, 256.8, Y + .24, -70.2); group.add(b.mesh(gate.matte, 'hose')); }
+  { const b = bag(); b.tube([[252.5, Y + .9, -69.9], [252.9, Y + .1, -70.3], [254.2, Y + .03, -70.9], [255.5, Y + .03, -69.6], [256.6, Y + .03, -70.2]], .022, 0x2f7a3a, 40); b.torus(.2, .05, 0x2f7a3a, 256.8, Y + .24, -70.2); group.add(b.mesh(gate.matte, 'hose')); solid.add(256.8, -70.2, .25, .15, Y, Y + .6); }
   { const m = new THREE.Mesh(kit.props.scoot, kit.mat); m.name = 'scooter'; m.position.set(313.3, Y, -79); m.castShadow = m.receiveShadow = true; group.add(m); solid.add(313.3, -79, .3, .8, Y, Y + 1.1); }
 
   // ---------- him and the guards
@@ -111,7 +112,8 @@ export async function makeLife(ctx) {
   const turn = (p, yaw, dt, rate = 6) => { p.yaw += wrap(yaw - p.yaw) * min(1, dt * rate); };
   const gait = (p, v) => { const jog = v > 2.4, n = jog ? 'jog' : v < 1.2 ? 'walkS' : 'walkM'; setPlay(p, n, v / (assets.archs[p.arch].info[n].v * p.sw)); };
   const inWay = (x, z, dx, dz, look = 1.3, cs = true) => { const ex = st.x - x, ez = st.z - z, f = ex * dx + ez * dz; if (st.y < 1.5 && f > 0 && f < look && abs(ex * dz - ez * dx) < .6) return true;
-    for (const m of cars.movers) if (cs && m.state !== 'away') { const u = m.x - x, v = m.z - z, g = u * dx + v * dz; if (g > 0 && g < 3.2 && abs(u * dz - v * dx) < 1.5) return true; } return false; };
+    for (const m of cars.movers) if (cs && m.state !== 'away') { const u = m.x - x, v = m.z - z, g = u * dx + v * dz; if (g > 0 && g < 3.2 && abs(u * dz - v * dx) < 1.5) return true; }
+    if (cs) { const u = cart.x - x, v = cart.z - z, g = u * dx + v * dz; if (g > 0 && g < 2.2 && abs(u * dz - v * dx) < 1) return true; } return false; };
   function follow(g, dt) {    // walk or jog along a found path; true when there
     const w = g.walk, [tx, tz] = w.path[w.at], dx = tx - g.x, dz = tz - g.z, d = hypot(dx, dz), v = w.run ? 3.2 : 1.35;
     if (d < .12) { if (++w.at >= w.path.length) { g.walk = null; return true; } return false; }
@@ -165,10 +167,19 @@ export async function makeLife(ctx) {
     { const [ax, az] = ringAt(cart.a, cart.off), [bx, bz] = ringAt(cart.a - .02, cart.off), l = hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l;
       let stop = !!cart.hold; const chk = (x, z) => { const f = (x - ax) * dx + (z - az) * dz; return f > .8 && f < 3.6 && abs((x - ax) * dz - (z - az) * dx) < 1.2; };
       if (st.y < 1.5 && chk(st.x, st.z)) stop = true; for (const m of cars.movers) if (m.state !== 'away' && chk(m.x, m.z)) stop = true; for (const p of list) if (p !== driver && !p.car && chk(p.x, p.z)) stop = true;
-      cart.v += max(-5 * dt, min(1 * dt, (stop ? 0 : 2.1) - cart.v)); cart.v = max(0, cart.v); cart.a -= cart.v * dt * .02 / l; [cart.x, cart.z] = ringAt(cart.a, cart.off); cart.yaw = atan2(dx, dz);
+      // a resident's car on its way nearby: the cart pulls over to the outer edge and waits for it to go by. Should the two still
+      // end up face to face (a car turning into its drive, say), after three seconds the cart backs away (then tries forwards)
+      let car = null, cd = cart.aside ? 22 : 18; for (const m of cars.movers) if ((m.state === 'leaving' || m.state === 'coming') && m.x < 308) { const d = hypot(m.x - cart.x, m.z - cart.z); if (d < cd) { cd = d; car = m; } }
+      cart.aside = !!car; let want = stop ? 0 : 2.1;
+      cart.face = car && car.v < .05 && cd < 9 && abs(cart.v) < .2 ? cart.face + dt : 0; if (cart.face > 3) { cart.face = 0; cart.back = cart.back > 0 ? -5 : 5; }
+      if (car) { const ahead = (car.x - cart.x) * dx + (car.z - cart.z) * dz > 0; want = abs(cart.off - 1.15) < .15 ? 0 : ahead && cd < 9 ? -1.2 : stop ? 0 : 1.2; }
+      if (cart.back) { want = cart.back > 0 ? -1.2 : stop ? 0 : 1.2; cart.back = cart.back > 0 ? max(0, cart.back - dt) : min(0, cart.back + dt); }
+      if (want < 0 && st.y < 1.5 && hypot(st.x - (ax - dx * 2), st.z - (az - dz * 2)) < 1.4) want = 0;   // not backwards into him
+      cart.off += max(-1, min(1, (car ? 1.15 : -1.3) - cart.off)) * min(1, abs(cart.v) * .8) * dt;
+      cart.v += max(-5 * dt, min((cart.v < 0 || want < 0 ? 3 : 1) * dt, want - cart.v)); cart.a -= cart.v * dt * .02 / l; [cart.x, cart.z] = ringAt(cart.a, cart.off); cart.yaw = atan2(dx, dz);
       // how sharply the drive bends here (positive = to the left), and so where his hands hold the wheel
       const [ux, uz] = ringAt(cart.a - .05, cart.off), [vx, vz] = ringAt(cart.a - .07, cart.off), curve = wrap(atan2(vx - ux, vz - uz) - atan2(dx, dz)) / hypot(ux - cart.x, uz - cart.z);
-      cart.wheel += (max(-.9, min(.9, curve * 17 + sin(t * 1.7) * .035 * min(1, cart.v) + sin(t * .61) * .03)) - cart.wheel) * min(1, dt * 4);
+      cart.wheel += (max(-.9, min(.9, curve * 17 + sin(t * 1.7) * .035 * min(1, abs(cart.v)) + sin(t * .61) * .03)) - cart.wheel) * min(1, dt * 4);
       cartM.group.position.set(cart.x, Y, cart.z); cartM.group.rotation.y = cart.yaw; cartM.drive(dt, cart.v, curve, cart.wheel); kit.tick(t); Object.assign(cart.box, { x: cart.x, z: cart.z, yaw: cart.yaw });
       driver.x = cart.x + cos(cart.yaw) * DRIVER.x + sin(cart.yaw) * DRIVER.z; driver.z = cart.z - sin(cart.yaw) * DRIVER.x + cos(cart.yaw) * DRIVER.z; driver.y = Y + DRIVER.y; driver.yaw = cart.yaw; if (!(driver.actT > 0)) { setPlay(driver, 'drive', 0); driver.fr = (cart.wheel / 1.8 + .5) * (driver.info.n - 1); } }
     cars.step(dt, hero); seatDrivers(dt); gate.step(dt);

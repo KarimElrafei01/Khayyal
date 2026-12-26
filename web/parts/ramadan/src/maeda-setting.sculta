@@ -1,0 +1,36 @@
+# one person's iftar; table surface at z=0, the guest sits toward -y
+_o = fillet2d([(-0.13,-0.095,0.025),(0.13,-0.095,0.025),(0.13,0.095,0.025),(-0.13,0.095,0.025)], segs=4)
+_i = fillet2d([(-0.119,-0.084,0.02),(0.119,-0.084,0.02),(0.119,0.084,0.02),(-0.119,0.084,0.02)], segs=4)
+tray = extrude2d(_o, 0.0, 0.032) | cut(extrude2d(_i, 0.005, 0.06)) | mat("foil", color=(0.78,0.79,0.80), metallic=0.95, roughness=0.32)
+rimf = [sphere(0.0058, segs=4, rings=3, at=(-0.12 + i*0.02, s*0.095, 0.032)) for i in range(13) for s in [-1,1]] | mat("foil", color=(0.78,0.79,0.80), metallic=0.95, roughness=0.32)
+rimg = [sphere(0.0058, segs=4, rings=3, at=(s*0.13, -0.07 + i*0.02, 0.032)) for i in range(8) for s in [-1,1]] | mat("foil", color=(0.78,0.79,0.80), metallic=0.95, roughness=0.32)
+rice = sphere(0.074, segs=40, rings=20) | scale(1.0, 1.05, 0.5) | deform("noise", amount=0.0042, scale=90, octaves=2, seed=3) | move(-0.047, 0.004, 0.012) | decimate(0.6) | mat("rice", color=(0.93,0.88,0.72), roughness=0.72)
+verm = [tube([(-0.047+dx, 0.004+dy, 0.047-(dx*dx+dy*dy)*5), (-0.047+dx+0.011*cos(i*2.3), 0.004+dy+0.011*sin(i*2.3), 0.049-(dx*dx+dy*dy)*5)], r=0.0022) for i in range(22) for (dx,dy) in [(0.05*sqrt((i+0.5)/22)*cos(i*2.4), 0.05*sqrt((i+0.5)/22)*sin(i*2.4))]] | mat("vermicelli", color=(0.55,0.30,0.08), roughness=0.6)
+# chicken quarter: thigh, drumstick, bone end
+_th = sphere(0.04, segs=26, rings=16) | scale(1.25, 0.95, 0.66) | move(0.062, 0.018, 0.033)
+_dr = loft([(0.0, [(0.024*cos(i*pi/6), 0.024*sin(i*pi/6)) for i in range(12)]), (0.035, [(0.019*cos(i*pi/6), 0.019*sin(i*pi/6)) for i in range(12)]), (0.07, [(0.008*cos(i*pi/6), 0.008*sin(i*pi/6)) for i in range(12)])]) | rot(0, 92, 205) | move(0.05, 0.004, 0.032)
+chicken = _th | smooth_add(_dr, 0.012) | deform("noise", amount=0.0016, scale=55, octaves=3, seed=8) | decimate(0.25) | mat("chicken", color=(0.62,0.30,0.07), roughness=0.38)
+bone = sphere(0.009, segs=12, rings=8, at=(-0.012, -0.026, 0.032)) | scale(1,1,1) | mat("bone", color=(0.85,0.78,0.62), roughness=0.5)
+peas = [sphere(0.0078, segs=6, rings=4, at=(0.035 + 0.075*((i*0.618) % 1), -0.072 + 0.04*((i*0.383) % 1), 0.014 + 0.008*((i*0.271) % 1))) for i in range(34)] | mat("peas", color=(0.20,0.42,0.06), roughness=0.45)
+carrots = [box(0.013, 0.012, 0.012, at=(0.04 + 0.07*((i*0.47) % 1), -0.07 + 0.038*((i*0.73) % 1), 0.02 + 0.008*((i*0.59) % 1)), rot=(i*23, i*41, i*67)) for i in range(16)] | mat("carrot", color=(0.86,0.34,0.03), roughness=0.5)
+sauce = extrude2d(fillet2d([(0.025,-0.08,0.02),(0.115,-0.08,0.02),(0.115,-0.025,0.02),(0.025,-0.025,0.02)], segs=4), 0.004, 0.014) | mat("sauce", color=(0.55,0.13,0.03), roughness=0.22)
+# salad in a small plastic bowl
+bowl = revolve([(0.001,0.0),(0.034,0.0),(0.056,0.036),(0.051,0.036),(0.031,0.006),(0.001,0.006)], segs=28) | move(0.19, 0.065, 0) | mat("clear_plastic", color=(0.90,0.93,0.95), roughness=0.12)
+tom = [box(0.017, 0.017, 0.012, at=(0.19 + 0.028*cos(i*2.4)*sqrt(i/10), 0.065 + 0.028*sin(i*2.4)*sqrt(i/10), 0.026), rot=(i*31, i*17, i*53)) for i in range(9)] | mat("tomato", color=(0.75,0.04,0.02), roughness=0.3)
+cuc = [cyl(0.012, 0.007, segs=10, at=(0.19 + 0.025*cos(i*2.4+1.1)*sqrt(i/8), 0.065 + 0.025*sin(i*2.4+1.1)*sqrt(i/8), 0.031), rot=(i*29-60, i*37-50, 0)) for i in range(8)] | mat("cucumber", color=(0.42,0.62,0.18), roughness=0.4)
+greens = [sphere(0.011, segs=7, rings=5, at=(0.19 + 0.028*cos(i*1.7)*sqrt(i/9), 0.065 + 0.028*sin(i*1.7)*sqrt(i/9), 0.018)) | scale(1,1,1) for i in range(9)] | mat("greens", color=(0.09,0.28,0.03), roughness=0.6)
+# baladi bread, a little folded
+bread = sphere(0.095, segs=36, rings=16) | scale(1.0, 0.96, 0.17) | deform("noise", amount=0.0045, scale=28, octaves=3, seed=5) | move(-0.215, 0.035, 0.015) | decimate(0.5) | mat("bread", color=(0.66,0.43,0.20), roughness=0.85)
+# dates on a saucer
+saucer = revolve([(0.001,0.0),(0.036,0.0),(0.052,0.01),(0.048,0.011),(0.034,0.004),(0.001,0.004)], segs=24) | move(0.19, -0.068, 0) | mat("china", color=(0.90,0.89,0.86), roughness=0.2)
+dates = [sphere(0.0115, segs=10, rings=8) | scale(1.85, 1.0, 0.92) | rot(0, 0, i*71) | move(0.19 + 0.022*cos(i*2.4)*sqrt(i/4), -0.068 + 0.022*sin(i*2.4)*sqrt(i/4), 0.015 + (0.014 if i == 4 else 0)) for i in range(5)] | mat("dates", color=(0.17,0.055,0.012), roughness=0.25)
+# juice in a knotted bag, with a straw
+bag = revolve([(0.001,0.0),(0.033,0.002),(0.043,0.022),(0.040,0.06),(0.028,0.095),(0.009,0.116),(0.001,0.117)], segs=20) | deform("noise", amount=0.0022, scale=36, octaves=2, seed=11) | move(-0.175, -0.085, 0) | mat("juice", color=(0.90,0.42,0.02), roughness=0.08)
+knot = revolve([(0.001,0.113),(0.01,0.116),(0.006,0.125),(0.019,0.146),(0.015,0.148),(0.001,0.132)], segs=10) | deform("noise", amount=0.003, scale=60, octaves=2, seed=2) | move(-0.175, -0.085, 0) | mat("clear_plastic", color=(0.90,0.93,0.95), roughness=0.12)
+straw = tube([(-0.172,-0.083,0.09),(-0.158,-0.096,0.185)], r=0.0036) | mat("straw", color=(0.9,0.1,0.1), roughness=0.35)
+# water bottle with its blue cap and label
+bottle = revolve([(0.001,0.0),(0.031,0.002),(0.033,0.012),(0.030,0.03),(0.033,0.045),(0.033,0.118),(0.030,0.135),(0.012,0.165),(0.012,0.178),(0.001,0.178)], segs=20) | move(-0.085, 0.138, 0) | mat("water", color=(0.62,0.80,0.90), roughness=0.06)
+label = pipe(0.0338, 0.032, 0.042, segs=20, z0=0.064) | move(-0.085, 0.138, 0) | mat("label", color=(0.02,0.16,0.62), roughness=0.4)
+cap = cyl(0.0135, 0.014, segs=14, z0=0.177) | move(-0.085, 0.138, 0) | mat("label", color=(0.02,0.16,0.62), roughness=0.4)
+spoon = tube([(0.148,-0.085,0.004),(0.148,0.005,0.004),(0.148,0.028,0.006)], r=0.0036) | mat("steel", color=(0.7,0.72,0.74), metallic=0.95, roughness=0.25)
+spoonb = sphere(0.018, segs=14, rings=8) | scale(0.75, 1.25, 0.22) | move(0.148, 0.047, 0.006) | mat("steel", color=(0.7,0.72,0.74), metallic=0.95, roughness=0.25)

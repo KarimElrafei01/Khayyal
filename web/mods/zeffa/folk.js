@@ -3,14 +3,15 @@
 // round it with its bone weights, so they move with it: one more instanced draw per garment, no mesh per person.
 import * as THREE from 'three';
 import { costumeAtlas, STRIPS } from './atlas.js';
-import { bake, CLIPS, BEAT } from './clips.js';
+import { surfaceAt } from './kit.js';
+import { bake, bakeSteps, CLIPS, BEAT } from './clips.js';
 const { sin, cos, atan2, hypot, min, max, abs, floor, PI } = Math, TAU = PI * 2;
 const sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
-export async function makeFolk(scene, assets) {
+export async function makeFolk(scene, assets, pause) {
   const town = globalThis.KH_TOWN, R = await import(`../../${town}/people-render.js`), S = await import(`../../${town}/people-shader.js`);
   const group = new THREE.Group(); group.name = 'zaffa-folk'; scene.add(group);
-  const flat = {}, facesAt = {}, atlas = costumeAtlas(), list = [], crowds = {}, baked = {}, bodies = {};
+  const flat = {}, facesAt = {}, atlas = await costumeAtlas(pause), list = [], crowds = {}, baked = {}, bodies = {};
   const baseArch = n => assets.archs.find(a => a.name === n.split('~')[0]);
   const bakeFor = n => baked[n] ||= bake(baseArch(n.split('~')[0]).e, n.endsWith('~kid'));
 
@@ -57,10 +58,10 @@ export async function makeFolk(scene, assets) {
   function face(o, e, geo, cell, halfW, up, down, dy = 0) {
     const names = boneNames(e), P = geo.attributes.position, UV = geo.attributes.aUV, ix = geo.index.array, hd = head(e), pos = [];
     for (let f = 0; f < ix.length; f += 3) { const t = [ix[f], ix[f + 1], ix[f + 2]]; if (t.every(i => Math.round(UV.getZ(i) * 65535) % 256 === 0 && P.getY(i) > e.eyeY - .13 && P.getY(i) < e.eyeY && P.getZ(i) > hd[2])) for (const i of t) pos.push(P.getX(i), P.getY(i), P.getZ(i)); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), from = new THREE.Vector3(), dir = new THREE.Vector3(0, 0, -1);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     let tip = e.eyeY - .045, far = -9; for (let i = 0; i < pos.length; i += 3) if (abs(pos[i]) < .012 && pos[i + 1] > e.eyeY - .068 && pos[i + 1] < e.eyeY - .022 && pos[i + 2] > far) { far = pos[i + 2]; tip = pos[i + 1]; }
     const my = tip - .034 + dy; (facesAt[e.name || names.length] ||= {})[cell] = +(e.eyeY - my).toFixed(3);
-    const zAt = (x, y) => { ray.set(from.set(x, y, 1), dir); const h = ray.intersectObject(m, false)[0]; return h ? h.point.z : null; }, mid = zAt(0, my) ?? hd[2] + .09;
+    const zAt = (x, y) => surfaceAt(g, x, y, 2), mid = zAt(0, my) ?? hd[2] + .09;
     sheet(o, e, 10, 8, (u, t) => { const x = (u - .5) * 2 * halfW, y = my + up - t * (up + down); return [x, y, (zAt(x, y) ?? mid - abs(x) * .5) + .0022]; }, () => [['head', 1]], 6, 1, t => t, 1);
     const v = o.uv, n = 10 * 8 * 6; for (let i = v.length - n * 4; i < v.length; i += 4) v[i] = (cell + v[i]) / 4;
   }
@@ -194,11 +195,32 @@ if (floor(aUV.z * 65535. / 256. + .01) > 3.5 && mod(floor(aUV.w * 65535. / 4096.
   }
   const join = (c, p) => c.list.push(p), leave = (c, p) => c.list.splice(c.list.indexOf(p), 1);
   // put each person whose clothes changed into the crowd that matches
-  function dress() {
-    for (const p of list) { if (!p.dirty) continue; p.dirty = false; const outfit = [...p.worn].filter(g => g !== 'veil').sort(), c = crowd(p.body, outfit);
-      if (c !== p.at) { if (p.at) leave(p.at, p); join(c, p); p.at = c; }
-      const wants = p.worn.has('veil'); if (wants && !p.veil) join(p.veil = crowd(p.body, [], true), p); if (!wants && p.veil) { leave(p.veil, p); p.veil = null; } }
+  function dressOne(p) {
+    p.dirty = false; const outfit = [...p.worn].filter(g => g !== 'veil').sort(), c = crowd(p.body, outfit);
+    if (c !== p.at) { if (p.at) leave(p.at, p); join(c, p); p.at = c; }
+    const wants = p.worn.has('veil'); if (wants && !p.veil) join(p.veil = crowd(p.body, [], true), p); if (!wants && p.veil) { leave(p.veil, p); p.veil = null; }
   }
+  function dress() { for (const p of list) if (p.dirty) dressOne(p); }
+  // made ahead, one at a time, so that nothing big is left for the frame where the wedding first shows
+  // (pause() hands a frame back; it is called whenever more than a few milliseconds have gone by)
+  const slice = pause => { let t = performance.now(); return async () => { if (performance.now() - t > 6) { await pause(); t = performance.now(); } }; };
+  async function prebake(body, kid, pause) {
+    const name = body + (kid ? '~kid' : ''), give = slice(pause);
+    if (!baked[name]) { const it = bakeSteps(baseArch(body).e, !!kid); let q; while (!(q = it.next()).done) await give(); baked[name] ||= q.value; }
+    boneSlot(name, baseArch(body));
+  }
+  // the clothes of one outfit cut and sewn piece by piece, then its crowd made
+  async function make(body, outfit, veil, pause) {
+    const base = baseArch(body), under = underlying(body, base.e, base), give = slice(pause);
+    for (const g of veil ? ['veil'] : outfit) for (const l of [0, 1]) { garmentOut(body, g, l, base.e, under); await give(); }
+    crowd(body, outfit, veil); await pause();
+  }
+  async function dressNext(pause) {
+    const p = list.find(q => q.dirty); if (!p) return false;
+    await make(p.body, [...p.worn].filter(g => g !== 'veil').sort(), false, pause); if (p.worn.has('veil')) await make(p.body, [], true, pause);
+    dressOne(p); return true;
+  }
+  const textures = () => [atlas.map, atlas.normal, boneTex].filter(Boolean);
   const beat = { value: 0 };
   const col = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
   function spawn(body, o = {}) {
@@ -245,5 +267,5 @@ if (floor(aUV.z * 65535. / 256. + .01) > 3.5 && mod(floor(aUV.w * 65535. / 4096.
     out.set(...at(name)); if (lerpTo) out.lerp(W2.set(...at(lerpTo)), t); return out.applyMatrix4(boneWorld(p, name, M));
   }
   const headInfo = p => { const e = baseArch(p.body).e; return { rest: head(e), top: e.headTop, eye: e.eyeY }; };
-  return { tidy, dress, facesAt, group, spawn, update, sync, joint, boneWorld, headInfo, list, crowds, clips: CLIPS };
+  return { tidy, dress, prebake, dressNext, make, textures, facesAt, group, spawn, update, sync, joint, boneWorld, headInfo, list, crowds, clips: CLIPS };
 }

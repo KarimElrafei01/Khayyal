@@ -1,0 +1,18 @@
+# Cairo iftar gun: 19th-century Krupp-style field gun barrel. Origin at the trunnion axis; muzzle towards -Y; Z up.
+def ring(r, z0, z1, c=0.008) = revolve([(r-0.03, z0), (r-c, z0), (r, z0+c), (r, z1-c), (r-c, z1), (r-0.03, z1), (r-0.03, z0)], segs=64)
+_tube = revolve([(0.040,1.300),(0.046,1.312),(0.082,1.312),(0.104,1.296),(0.110,1.262),(0.106,1.232),(0.088,1.206),(0.084,1.180),(0.087,0.900),(0.098,0.560),(0.106,0.320),(0.112,0.300),(0.128,0.290),(0.132,0.040),(0.150,0.020),(0.152,-0.280),(0.168,-0.300),(0.170,-0.430),(0.158,-0.440),(0.040,-0.440),(0.040,1.300)], segs=64)
+barrel = _tube | rot(90,0,0) | mat("bronze", color=(0.13,0.10,0.07), metallic=0.85, roughness=0.42) | group("barrel/tube")
+rings = [ring(0.114, 1.195, 1.222), ring(0.103, 0.852, 0.882), ring(0.118, 0.548, 0.584), ring(0.139, 0.262, 0.300), ring(0.156, 0.018, 0.056), ring(0.173, -0.318, -0.284), ring(0.176, -0.440, -0.406), ring(0.094, 1.150, 1.166, 0.004)] | rot(90,0,0) | mat("bronze_rubbed", color=(0.30,0.21,0.11), metallic=0.9, roughness=0.3) | group("barrel/rings")
+# bore lining, dark with soot
+bore = pipe(0.041, 0.037, 0.30, segs=48) | move(0,0,1.16) | rot(90,0,0) | mat("soot", color=(0.015,0.013,0.012), metallic=0.2, roughness=0.95) | group("barrel/bore")
+# breech: squared block with the sliding wedge and its crank handle
+_blk = extrude2d(fillet2d([(-0.19,-0.155,0.05),(0.19,-0.155,0.05),(0.19,0.155,0.09),(-0.19,0.155,0.09)], segs=6), 0.44, 0.72, plane="xy")
+breech = extrude2d(fillet2d([(-0.19,-0.155,0.05),(0.19,-0.155,0.05),(0.19,0.155,0.09),(-0.19,0.155,0.09)], segs=6), 0.43, 0.70, plane="xz") | cut(box(0.02,0.14,0.20, at=(0.185,0.585,0))) | mat("bronze", color=(0.13,0.10,0.07), metallic=0.85, roughness=0.42) | group("barrel/breech")
+wedge = box(0.07,0.13,0.19, at=(0.215,0.585,0)) | bevel(all,0.014,segs=2) | mat("steel", color=(0.22,0.22,0.23), metallic=0.92, roughness=0.3) | group("barrel/wedge")
+crank = [cyl(0.034,0.07,axis="x",at=(0.272,0.585,0)), tube([(0.30,0.585,0),(0.315,0.62,-0.03),(0.318,0.66,-0.12)], r=0.016), sphere(0.030, at=(0.318,0.665,-0.135)), cyl(0.012,0.09,axis="x",at=(0.33,0.585,0.06))] | mat("steel", color=(0.22,0.22,0.23), metallic=0.92, roughness=0.3) | group("barrel/crank")
+_u = 0
+studs = [sphere(0.013, segs=12, rings=8, at=(x, 0.702, z)) for (x,z) in [(-0.13,0.10),(0.13,0.10),(-0.13,-0.10),(0.13,-0.10)]] | mat("steel", color=(0.22,0.22,0.23), metallic=0.92, roughness=0.3) | group("barrel/studs")
+cascabel = revolve([(0,0),(0.075,0),(0.066,0.03),(0.036,0.05),(0.052,0.085),(0.040,0.12),(0,0.132)], segs=32) | rot(-90,0,0) | move(0,0.698,0) | mat("bronze_rubbed", color=(0.30,0.21,0.11), metallic=0.9, roughness=0.3) | group("barrel/cascabel")
+trunnions = [cyl(0.062,0.50,axis="x"), cyl(0.082,0.035,axis="x",at=(-0.155,0,0)), cyl(0.082,0.035,axis="x",at=(0.155,0,0))] | mat("bronze", color=(0.13,0.10,0.07), metallic=0.85, roughness=0.42) | group("barrel/trunnions")
+sights = [box(0.014,0.05,0.04,at=(0,-1.255,0.118)), box(0.006,0.012,0.022,at=(0,-1.255,0.145)), box(0.05,0.02,0.012,at=(0,0.36,0.190)), box(0.012,0.012,0.09,at=(0,0.36,0.150))] | mat("steel", color=(0.22,0.22,0.23), metallic=0.92, roughness=0.3) | group("barrel/sights")
+vent = cyl(0.022,0.02,at=(0,0.30,0.158)) | cut(cyl(0.006,0.05,at=(0,0.30,0.158))) | mat("soot", color=(0.015,0.013,0.012), metallic=0.2, roughness=0.95) | group("barrel/vent")

@@ -1,0 +1,15 @@
+# Wooden field-gun wheel, 12 spokes, iron tyre. Axle along X, centred on the origin. Outer radius 0.72.
+tyre = revolve([(0.688,-0.050),(0.714,-0.050),(0.720,-0.042),(0.720,0.042),(0.714,0.050),(0.688,0.050),(0.688,-0.050)], segs=96) | rot(0,90,0) | mat("iron_tyre", color=(0.09,0.08,0.075), metallic=0.8, roughness=0.55) | group("wheel/tyre")
+# felloes: six curved timbers with a visible joint between each
+_seg = revolve([(0.610,-0.042),(0.622,-0.048),(0.690,-0.048),(0.690,0.048),(0.622,0.048),(0.610,0.042),(0.610,-0.042)], segs=96) | rot(0,90,0)
+_gap = box(0.2,0.006,0.2, at=(0,0,0.65))
+felloe = _seg | cut(radial(_gap, 6, axis="x")) | mat("wood_wheel", color=(0.17,0.085,0.038), metallic=0.0, roughness=0.62) | group("wheel/felloe")
+_spoke = loft([(0.13,[(-0.040,-0.030),(0.040,-0.030),(0.040,0.030),(-0.040,0.030)]),(0.22,[(-0.030,-0.036),(0.030,-0.036),(0.030,0.036),(-0.030,0.036)]),(0.46,[(-0.026,-0.032),(0.026,-0.032),(0.026,0.032),(-0.026,0.032)]),(0.62,[(-0.036,-0.030),(0.036,-0.030),(0.036,0.030),(-0.036,0.030)])])
+spokes = radial(_spoke, 12, axis="x") | mat("wood_wheel", color=(0.17,0.085,0.038), metallic=0.0, roughness=0.62) | group("wheel/spokes")
+# nave: turned elm block held by iron bands, bronze cap on the outside
+nave = revolve([(0,-0.17),(0.095,-0.17),(0.105,-0.13),(0.142,-0.055),(0.150,0),(0.142,0.055),(0.105,0.13),(0.095,0.17),(0,0.17)], segs=48) | rot(0,90,0) | mat("wood_wheel", color=(0.17,0.085,0.038), metallic=0.0, roughness=0.62) | group("wheel/nave")
+_band = pipe(0.118,0.092,0.028, segs=48)
+bands = [_band | rot(0,90,0) | move(x,0,0) for x in [-0.125,0.125]] + [pipe(0.152,0.135,0.02,segs=48) | rot(0,90,0) | move(x,0,0) for x in [-0.052,0.052]] | mat("iron", color=(0.06,0.055,0.05), metallic=0.75, roughness=0.6) | group("wheel/bands")
+cap = revolve([(0,0),(0.072,0),(0.072,0.03),(0.052,0.05),(0.050,0.078),(0.022,0.092),(0,0.095)], segs=32) | rot(0,90,0) | move(0.168,0,0) | mat("bronze_rubbed", color=(0.30,0.21,0.11), metallic=0.9, roughness=0.3) | group("wheel/cap")
+_u = 0
+bolts = [sphere(0.014, segs=10, rings=6, at=(0.046, 0.652*sin(2*pi*(i+0.5)/12), 0.652*cos(2*pi*(i+0.5)/12))) for i in range(12)] + [sphere(0.014, segs=10, rings=6, at=(0.150, 0.092*sin(2*pi*i/8), 0.092*cos(2*pi*i/8))) for i in range(8)] | mat("iron", color=(0.06,0.055,0.05), metallic=0.75, roughness=0.6) | group("wheel/bolts")

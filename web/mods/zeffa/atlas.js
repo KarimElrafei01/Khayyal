@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 // 6 mouths (grin, singing) and a moustache  7 plain cloth (takes the wearer's colour)  8 bodice lace
 export const W = 1024, SH = 320, STRIPS = 9, H = SH * STRIPS;
-export function costumeAtlas() {
+export async function costumeAtlas(pause = async () => {}) {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
   let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, TAU = Math.PI * 2;
   const strip = (i, f) => { g.save(); g.translate(0, i * SH); g.beginPath(); g.rect(0, 0, W, SH); g.clip(); f(); g.restore(); };
@@ -49,10 +49,12 @@ export function costumeAtlas() {
     { const cx = 640, cy = 128; g.fillStyle = '#241810'; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(cx, cy - 46); g.quadraticCurveTo(cx + k * 66, cy - 40, cx + k * 112, cy + 36); g.quadraticCurveTo(cx + k * 56, cy + 8, cx, cy + 6); g.closePath(); g.fill(); } g.strokeStyle = 'rgba(70,52,40,.8)'; g.lineWidth = 4; for (let i = 0; i < 90; i++) { const k = r() < .5 ? -1 : 1, t = r(), x = cx + k * t * 110, y = cy - 22 + t * t * 46 + (r() - .5) * 26 * (1 - t * .7); g.beginPath(); g.moveTo(x, y); g.lineTo(x + k * (8 + r() * 10), y + 6 + r() * 8); g.stroke(); } } });
   strip(7, () => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, SH); for (let x = 0; x < W; x += 64) { const gr = g.createLinearGradient(x, 0, x + 64, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, 'rgba(60,50,40,.09)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x, 0, 64, SH); } g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, SH - 26, W, 3); g.fillRect(0, SH - 16, W, 2); });
   strip(8, () => { g.fillStyle = '#f4f0e8'; g.fillRect(0, 0, W, SH); g.strokeStyle = 'rgba(170,155,120,.55)'; g.lineWidth = 2; for (let i = 0; i < 260; i++) curl(r() * W, r() * SH, 5 + r() * 9, r() < .5 ? 1 : -1); for (let i = 0; i < 260; i++) flower(r() * W, r() * SH, 6 + r() * 8, 'rgba(255,255,255,.95)', 'rgba(200,185,140,.95)', 5 + (r() * 3 | 0)); g.fillStyle = '#d9cfa8'; for (let i = 0; i < 500; i++) g.fillRect(r() * W, r() * SH, 3, 3); });
-  // relief from the painted light and shade
+  // relief from the painted light and shade (in bands, a frame apart)
+  await pause();
   const n = document.createElement('canvas'); n.width = W; n.height = H; const ng = n.getContext('2d'), a = g.getImageData(0, 0, W, H).data, out = ng.createImageData(W, H), L = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) L[i] = (a[i * 4] * .3 + a[i * 4 + 1] * .6 + a[i * 4 + 2] * .1) / 255 * (a[i * 4 + 3] / 255);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, dx = L[y * W + (x + 1) % W] - L[y * W + (x + W - 1) % W], dy = L[Math.min(H - 1, y + 1) * W + x] - L[Math.max(0, y - 1) * W + x], k = 1.6, l = Math.hypot(dx * k, dy * k, 1); out.data.set([(-dx * k / l) * 127 + 128, (dy * k / l) * 127 + 128, (1 / l) * 127 + 128, 255], i * 4); }
+  await pause();
+  for (let y = 0; y < H; y++) { if (y % SH === SH - 1) await pause(); for (let x = 0; x < W; x++) { const i = y * W + x, dx = L[y * W + (x + 1) % W] - L[y * W + (x + W - 1) % W], dy = L[Math.min(H - 1, y + 1) * W + x] - L[Math.max(0, y - 1) * W + x], k = 1.6, l = Math.hypot(dx * k, dy * k, 1); const d = out.data, o = i * 4; d[o] = (-dx * k / l) * 127 + 128; d[o + 1] = (dy * k / l) * 127 + 128; d[o + 2] = (1 / l) * 127 + 128; d[o + 3] = 255; } }
   ng.putImageData(out, 0, 0);
   const tex = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
   return { map: tex(c, true), normal: tex(n, false) };

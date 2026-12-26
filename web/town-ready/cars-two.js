@@ -30,7 +30,7 @@ export async function makeTwoWheelers(group, base, mat) {
   };
   low.setAttribute('iKind', new THREE.InstancedBufferAttribute(new Float32Array(CAP), 1).setUsage(THREE.DynamicDrawUsage));
   const near = [pool(bike, mat, 'parked-bike', true), pool(scoot, mat, 'parked-scooter', true)], mid = pool(scootMid, mat, 'parked-scooter-mid', false), far = pool(low, farMat, 'parked-two-far', false);
-  const all = [near[0], near[1], mid, far], n = [0, 0, 0, 0], c = new THREE.Color();
+  const all = [near[0], near[1], mid, far], n = [0, 0, 0, 0], c = new THREE.Color(); let warming = true;
   return {
     reset() { n.fill(0); },
     add(v, matrix, d2) {
@@ -39,10 +39,11 @@ export async function makeTwoWheelers(group, base, mat) {
       c.setHex(v.col); if (v.jit) c.offsetHSL(v.jit[0] * .3, v.jit[1], v.jit[2]); const T = a.aTint.array; T[i * 3] = c.r; T[i * 3 + 1] = c.g; T[i * 3 + 2] = c.b;
       const V = a.aVar.array; V[i * 3] = v.dirt; V[i * 3 + 1] = v.fade; V[i * 3 + 2] = v.seed; if (p === 3) a.iKind.array[i] = t;
     },
+    warm(on) { warming = on; },
     flush() {
       near[1].castShadow = !n[0];
       if (n[0] && n[1]) { const a = mid.geometry.attributes, b = far.geometry.attributes; for (let k = 0; k < n[2] && n[3] < CAP; k++) { const i = n[3]++;
           far.instanceMatrix.array.set(mid.instanceMatrix.array.subarray(k * 16, k * 16 + 16), i * 16); for (const q of ['aTint', 'aVar']) b[q].array.set(a[q].array.subarray(k * 3, k * 3 + 3), i * 3); b.iKind.array[i] = 1; } n[2] = 0; }
-      all.forEach((im, p) => { im.count = n[p]; if (!n[p]) return; const a = im.geometry.attributes; sendN(im.instanceMatrix, n[p]); sendN(a.aTint, n[p]); sendN(a.aVar, n[p]); if (a.iKind) sendN(a.iKind, n[p]); }); }
+      all.forEach((im, p) => { im.count = n[p]; im.visible = n[p] > 0 || warming; if (!n[p]) return; const a = im.geometry.attributes; sendN(im.instanceMatrix, n[p]); sendN(a.aTint, n[p]); sendN(a.aVar, n[p]); if (a.iKind) sendN(a.iKind, n[p]); }); }
   };
 }

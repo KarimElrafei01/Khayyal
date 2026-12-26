@@ -68,14 +68,16 @@ export const names = Object.keys(CLIPS);
 
 // a bigger head on shorter arms and legs, the feet still on the ground
 const childProportions = bone => { bone.head.scale.setScalar(1.3); for (const s of ['L', 'R']) { bone['upperleg01.' + s].scale.setScalar(.82); bone['upperarm01.' + s].scale.setScalar(.84); } bone.root.position.y -= .155; };
-export function bake(e, kid = false) {
+export function bake(e, kid = false) { const it = bakeSteps(e, kid); for (;;) { const q = it.next(); if (q.done) return q.value; } }
+// the same, stopping after each pose so that it can be spread over frames
+export function* bakeSteps(e, kid = false) {
   const root = new THREE.Group(), B = e.bones.map(([n, p, w]) => { const o = new THREE.Bone(); o.name = n; o.userData.rest = new THREE.Vector3(...w); return o; });
   e.bones.forEach(([n, p], i) => { B[i].position.copy(B[i].userData.rest); if (p >= 0) B[i].position.sub(B[p].userData.rest); (p >= 0 ? B[p] : root).add(B[i]); }); root.updateMatrixWorld(true);
   const bone = Object.fromEntries(B.map(o => [o.name, o])), rig = makeRig({ bone, root }), nb = B.length, inv = B.map(o => new THREE.Matrix4().makeTranslation(-o.userData.rest.x, -o.userData.rest.y, -o.userData.rest.z));
   let rows = 0; const info = {}; for (const n of names) { info[n] = { row: rows, n: CLIPS[n].n, loop: 1, phone: 0, dur: CLIPS[n].dur }; rows += CLIPS[n].n; }
   const data = new Float32Array(nb * 3 * rows * 4), m = new THREE.Matrix4(); let r = 0;
   for (const n of names) { const c = CLIPS[n]; for (let k = 0; k < c.n; k++) { rig.apply(c.f(k / c.n)); if (kid) childProportions(bone); root.updateMatrixWorld(true);
-      for (let b = 0; b < nb; b++) { m.multiplyMatrices(B[b].matrixWorld, inv[b]); const el = m.elements, o = (r * nb * 3 + b * 3) * 4; for (let q = 0; q < 3; q++) { data[o + q * 4] = el[q]; data[o + q * 4 + 1] = el[4 + q]; data[o + q * 4 + 2] = el[8 + q]; data[o + q * 4 + 3] = el[12 + q]; } } r++; } }
+      for (let b = 0; b < nb; b++) { m.multiplyMatrices(B[b].matrixWorld, inv[b]); const el = m.elements, o = (r * nb * 3 + b * 3) * 4; for (let q = 0; q < 3; q++) { data[o + q * 4] = el[q]; data[o + q * 4 + 1] = el[4 + q]; data[o + q * 4 + 2] = el[8 + q]; data[o + q * 4 + 3] = el[12 + q]; } } r++; yield; } }
   const tex = new THREE.DataTexture(data, nb * 3, rows, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
   return { tex, info, nb };
 }

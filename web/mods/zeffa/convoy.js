@@ -1,5 +1,6 @@
 // The wedding car and the cars that follow: the city's own models, with ribbons, bows and flowers on the first.
 import * as THREE from 'three';
+import { surfaceAt } from './kit.js';
 const { sin, cos, PI, max, min } = Math;
 const ATTRS = [['aTint', 3], ['aVar', 3], ['aState', 3], ['aOpen', 1]];
 export function makeConvoy(scene, cars, kit) {
@@ -26,8 +27,7 @@ export function makeConvoy(scene, cars, kit) {
   }
   // find the top of the body under (x, z) by a ray, so ribbons lie on the paint
   function decorate(c) {
-    const ray = new THREE.Raycaster(), probe = new THREE.Mesh(c.body.geometry, new THREE.MeshBasicMaterial()), D = new THREE.Vector3(0, -1, 0);
-    const top = (x, z) => { ray.set(V.set(x, 4, z), D); const h = ray.intersectObject(probe, false)[0]; return h ? h.point.y : .9; };
+    const top = (x, z) => surfaceAt(c.body.geometry, x, z, 1) ?? .9;
     const hz = c.m.hz, pts = (x0, z0, x1, z1) => Array.from({ length: 9 }, (_, i) => { const t = i / 8, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; return new THREE.Vector3(x, top(x, z) + .02, z); });
     // two broad satin bands to the windscreen, one across the bonnet, and a bow where they meet
     c.car.add(ribbonStrip(pts(-.6, hz * .95, -.06, hz * .5), .15), ribbonStrip(pts(.6, hz * .95, .06, hz * .5), .15), ribbonStrip(pts(-.72, hz * .7, .72, hz * .7), .13, red));

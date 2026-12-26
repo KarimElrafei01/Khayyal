@@ -55,6 +55,18 @@ export function makeDecor(S, kit, routeFrameOf, KERB) {
   const BULB = [0xffd27a, 0xff5a5a, 0x6ad8ff, 0x8dff8a, 0xfff2d0, 0xff8ad8];
 
   let group = null; const anim = { bulbs: null, colours: [] };
+  // the solid things that never move are one batched mesh (one draw); each still changes to its plainer model with distance
+  const still = []; let batch = null; const AT = new THREE.Vector3();
+  const stand3 = (item, near, far, x, y, z, yaw = 0) => still.push({ item, near, far, p: new THREE.Vector3(x, y, z), yaw, level: 0 });
+  function batchStill() {
+    const geos3 = [...new Set(still.flatMap(o => kit.geo[o.item]))];
+    batch = new THREE.BatchedMesh(still.length, geos3.reduce((s, g) => s + g.attributes.position.count, 0), geos3.reduce((s, g) => s + g.index.count, 0), kit.own('batched'));
+    batch.name = 'zaffa-still'; batch.castShadow = false; batch.receiveShadow = true; batch.sortObjects = false;
+    const ids = new Map(geos3.map(g => [g, batch.addGeometry(g)])), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+    for (const o of still) { o.ids = kit.geo[o.item].map(g => ids.get(g)); o.id = batch.addInstance(o.ids[2]); o.level = 2; batch.setMatrixAt(o.id, m.compose(o.p, q.setFromAxisAngle(up, o.yaw), one)); }
+    group.add(batch);
+  }
+  function levels(cam) { if (!batch || !cam) return; AT.setFromMatrixPosition(cam.matrixWorld); for (const o of still) { const d = AT.distanceTo(o.p), l = d >= o.far ? 2 : d >= o.near ? 1 : 0; if (l !== o.level) { o.level = l; batch.setGeometryIdAt(o.id, o.ids[l]); } } }
   const mesh = (g, m, shadow = false) => { const x = new THREE.Mesh(g, m); x.receiveShadow = true; x.castShadow = shadow; group.add(x); geos.push(g); return x; };
   const put = (obj, x, y, z, yaw = 0, s = 1) => { obj.position.set(x, y, z); obj.rotation.y = yaw; obj.scale.setScalar(s); group.add(obj); return obj; };
   const roses = []; // { x, y, z, s, c, rx, rz }
@@ -84,19 +96,21 @@ export function makeDecor(S, kit, routeFrameOf, KERB) {
   // an arch of light over the road at a
   function arch(r, a, half = 3.85) {
     const pt = (l, y) => { const q = r.w(l, a); return [q.x, y, q.z]; };
-    for (const l of [-half, half]) { const q = r.w(l, a); put(kit.lod('post', 14, 34), q.x, 0, q.z); W.circles.push({ x: q.x, z: q.z, r: .14 }); }
+    for (const l of [-half, half]) { const q = r.w(l, a); stand3('post', 14, 34, q.x, 0, q.z); W.circles.push({ x: q.x, z: q.z, r: .14 }); }
+    W.marks.push({ ...r.w(0, a), y: 2, r: 4.6 });
     let prev = pt(-half, 2.66); const n = 30;
     for (let i = 1; i <= n; i++) { const t = i / n, p = pt(-half + 2 * half * t, 2.66 + 1.25 * sin(PI * t)); wires.push(...prev, ...p); string(prev, p, .02, .19); prev = p; }
     string(pt(-half, 2.6), pt(half, 2.6), .28);
     for (let i = 0; i < 26; i++) { const t = .5 + (i - 13) / 90, p = pt(-half + 2 * half * t, 2.62 + 1.25 * sin(PI * t) + (Math.random() - .5) * .14); rose(...p, 1.6, TINTS[i % 5]); }
   }
 
-  const W = { circles: [], boxes: [], floors: [], chairs: [], barriers: [] };
-  function stand(x, y, z) { put(kit.lod('stand', 7, 22), x, y, z); for (let i = 0; i < 34; i++) { const a = i * 2.4, q = .2 * Math.sqrt(i / 34); rose(x + cos(a) * q, y + 1.17 + .14 * (1 - i / 34) + Math.random() * .03, z + sin(a) * q, 1.15, TINTS[i % 5]); } W.circles.push({ x, z, r: .22 }); }
+  const W = { circles: [], boxes: [], floors: [], chairs: [], barriers: [], marks: [] };   // marks: balls round the big things, to tell if any is in the picture
+  function stand(x, y, z) { stand3('stand', 7, 22, x, y, z); for (let i = 0; i < 34; i++) { const a = i * 2.4, q = .2 * Math.sqrt(i / 34); rose(x + cos(a) * q, y + 1.17 + .14 * (1 - i / 34) + Math.random() * .03, z + sin(a) * q, 1.15, TINTS[i % 5]); } W.circles.push({ x, z, r: .22 }); }
 
   function tent(r, T) {
     const half = 3.75, back = T + 4.6, front = T - 4.6, H = 3.35;
     const P = (l, a) => { const q = r.w(l, a); return [q.x, q.z]; };
+    W.marks.push({ ...r.w(0, T), y: 2, r: 6.6 });
     const gs = [hanging(...P(-half, front + .4), ...P(-half, back), 0, H, 1), hanging(...P(-half, back), ...P(half, back), 0, H, 1), hanging(...P(half, back), ...P(half, front + .4), 0, H, 1)];
     mesh(mergeGeometries(gs, false), khM, true); gs.forEach(g => g.dispose());
     // the roof: striped cloth sagging between the poles
@@ -104,13 +118,13 @@ export function makeDecor(S, kit, routeFrameOf, KERB) {
       for (let i = 0; i < p.count; i++) { const u = uv.getX(i), v = uv.getY(i), q = r.w((u - .5) * half * 2, front + (back - front) * v); p.setXYZ(i, q.x, H + .42 * sin(PI * u) - .16 * sin(TAU * v) ** 2 + .02 * sin(u * 90), q.z); } g.computeVertexNormals(); mesh(g, roofM); }
     const edges = [[[-half, front], [half, front]], [[-half, back], [-half, front]], [[half, front], [half, back]], [[half, back], [-half, back]]];
     mesh(mergeGeometries(edges.map(([a, b]) => valance(...P(...a), ...P(...b), H + .02)), false), valM);
-    for (const l of [-half, half]) for (const a of [front, T, back]) { const q = r.w(l * .985, a); put(kit.lod('pole', 14, 34), q.x, 0, q.z); W.circles.push({ x: q.x, z: q.z, r: .1 }); }
+    for (const l of [-half, half]) for (const a of [front, T, back]) { const q = r.w(l * .985, a); stand3('pole', 14, 34, q.x, 0, q.z); W.circles.push({ x: q.x, z: q.z, r: .1 }); }
     // walls are solid; the front is open
     for (const [l0, a0, l1, a1] of [[-half - .08, front + .4, -half + .08, back], [half - .08, front + .4, half + .08, back], [-half, back - .08, half, back + .08]]) { const p = r.w(l0, a0), q = r.w(l1, a1); W.boxes.push({ x0: min(p.x, q.x), x1: max(p.x, q.x), z0: min(p.z, q.z), z1: max(p.z, q.z), h: H }); }
     // stage at the back, the two chairs, a wall of flowers behind them
     { const st = new THREE.BoxGeometry(4.2, .26, 1.7); const c = r.w(0, back - 1.1), m = mesh(st, woodM, true); m.position.set(c.x, .13, c.z); m.rotation.y = r.yaw; const top = mesh(new THREE.PlaneGeometry(4.16, 1.66).rotateX(-PI / 2), carpetM); top.position.set(c.x, .262, c.z); top.rotation.y = r.yaw;
       const p = r.w(-2.1, back - 1.95), q = r.w(2.1, back - .25); W.floors.push({ x0: min(p.x, q.x), x1: max(p.x, q.x), z0: min(p.z, q.z), z1: max(p.z, q.z), y: .26 }); }
-    for (const l of [-.55, .55]) { const q = r.w(l, back - 1.0); put(kit.lod('chair', 9, 26), q.x, .26, q.z, r.yaw + PI); W.chairs.push({ x: q.x, y: .26, z: q.z, yaw: r.yaw + PI, l, a: back - 1.0 }); }
+    for (const l of [-.55, .55]) { const q = r.w(l, back - 1.0); stand3('chair', 9, 26, q.x, .26, q.z, r.yaw + PI); W.chairs.push({ x: q.x, y: .26, z: q.z, yaw: r.yaw + PI, l, a: back - 1.0 }); }
     for (let i = 0; i < 190; i++) { const t = i / 190, a = PI * (.02 + .96 * t), R = 1.55 + (Math.random() - .5) * .3, q = r.w(cos(a) * R * 1.15, back - .22); rose(q.x, .9 + sin(a) * R + (Math.random() - .5) * .1, q.z, 1.5 + Math.random() * .6, TINTS[i % 5]); }
     for (const l of [-2.55, 2.55]) { const q = r.w(l, back - 1.0); stand(q.x, 0, q.z); }
     const c0 = r.w(0, front - 1.5), c1 = r.w(0, back - 2); carpet(c0.x, c0.z, c1.x, c1.z, 1.5, .015);
@@ -122,11 +136,11 @@ export function makeDecor(S, kit, routeFrameOf, KERB) {
   function hall(r, a) {
     // against the building, facing the road
     const x = r.w(HALF_PAVE, a), yaw = r.yaw - PI / 2, at = (dx, dz) => ({ x: x.x + cos(yaw) * dx + sin(yaw) * dz, z: x.z - sin(yaw) * dx + cos(yaw) * dz });
-    put(kit.lod('hall', 16, 40), x.x, KERB, x.z, yaw);
+    put(kit.lod('hall', 16, 40), x.x, KERB, x.z, yaw); W.marks.push({ ...at(0, 2), y: 2.5, r: 5 });
     const sign = texture(canvas(1024, 192, (g, W, H) => { g.fillStyle = '#3c0810'; g.fillRect(0, 0, W, H); g.strokeStyle = '#d9b15a'; g.lineWidth = 8; g.strokeRect(10, 10, W - 20, H - 20); g.fillStyle = '#f6dc98'; g.textAlign = 'center'; g.direction = 'rtl'; g.font = 'bold 92px "Geeza Pro","Al Nile",serif'; g.fillText('قاعة ليالي النيل', W / 2, 118); g.font = '34px Georgia,serif'; g.direction = 'ltr'; g.fillText('LAYALI EL NIL  WEDDING HALL', W / 2, 166); }));
     const sm = M({ map: sign, roughness: .4, emissive: 0xffffff, emissiveMap: sign, emissiveIntensity: .35 }), s = mesh(new THREE.PlaneGeometry(2.9, .54), sm); const sp = at(0, .32); s.position.set(sp.x, KERB + 3.23, sp.z); s.rotation.y = yaw;
     for (const d of [-2.15, 2.15]) { const q = at(d, .55); stand(q.x, KERB, q.z); }
-    for (const d of [-.62, .62]) { const q = at(d, .62); put(kit.lod('chair', 9, 26), q.x, KERB, q.z, yaw); W.chairs.push({ x: q.x, y: KERB, z: q.z, yaw, l: HALF_PAVE - .62, a: a + d }); }
+    for (const d of [-.62, .62]) { const q = at(d, .62); stand3('chair', 9, 26, q.x, KERB, q.z, yaw); W.chairs.push({ x: q.x, y: KERB, z: q.z, yaw, l: HALF_PAVE - .62, a: a + d }); }
     for (let i = 0; i < 130; i++) { const t = i / 130, an = PI * t, q = at(cos(an) * 1.6, .28); rose(q.x, KERB + 3.45 + sin(an) * .92, q.z, 1.4 + Math.random() * .5, TINTS[i % 5]); }
     const c0 = at(0, .9), c1 = at(0, 4.9); carpet(c1.x, c1.z, c0.x, c0.z, 1.7, KERB + .012);
     for (const d of [-1.9, 1.9]) { const p = at(d, .4), q = at(d * 2.1, 2.7); string([p.x, KERB + 3.3, p.z], [q.x, KERB + 2.6, q.z], .25, .22); }
@@ -135,14 +149,15 @@ export function makeDecor(S, kit, routeFrameOf, KERB) {
   }
   let HALF_PAVE = 6.82;
 
-  function barrier(x, z, yaw) { const o = kit.lod('barrier', 12, 34); put(o, x, 0, z, yaw); const b = { obj: o, x, z, yaw }; W.barriers.push(b); return b; }
+  function barrier(x, z, yaw) { const o = kit.lod('barrier', 12, 34); put(o, x, 0, z, yaw); const b = { obj: o, x, z, yaw }; W.barriers.push(b); W.marks.push({ x, z, y: .7, r: 1 }); return b; }
 
   function build(r, o = {}) {
     clear(); group = new THREE.Group(); group.name = 'zaffa-decor'; S.add(group);
-    W.circles.length = W.boxes.length = W.floors.length = W.chairs.length = W.barriers.length = 0; bulbs.length = wires.length = roses.length = 0;
+    W.circles.length = W.boxes.length = W.floors.length = W.chairs.length = W.barriers.length = W.marks.length = 0; bulbs.length = wires.length = roses.length = still.length = 0;
     for (const [l, a] of [[-1.7, r.lo + .9], [1.7, r.hi - .9]]) { const q = r.w(l, a); barrier(q.x, q.z, r.yaw); W.circles.push({ x: q.x, z: q.z, r: .6 }); }
     arch(r, r.a1 - 11); 
     if (r.end === 'tent') { const T = r.a1 + 9.2; tent(r, T); } else { arch(r, r.a1 + 6); hall(r, r.a1); }
+    batchStill();
     // draw the collected bulbs, wires and roses
     { const im = new THREE.InstancedMesh(bulbG, bulbM, bulbs.length), caps = new THREE.InstancedMesh(capG, capM, bulbs.length), m = new THREE.Matrix4(), c = new THREE.Color();
       bulbs.forEach((p, i) => { m.makeTranslation(...p); im.setMatrixAt(i, m); caps.setMatrixAt(i, m); im.setColorAt(i, c.set(BULB[i % BULB.length])); }); im.computeBoundingSphere(); caps.computeBoundingSphere(); im.name = 'zaffa-bulbs'; group.add(im, caps); anim.bulbs = im; }
@@ -152,11 +167,11 @@ export function makeDecor(S, kit, routeFrameOf, KERB) {
     return W;
   }
   let t = 0, last = -1; const C = new THREE.Color();
-  function draw(dt, nightNow) {
-    if (!group) return; t += dt; night.value = nightNow;
+  function draw(dt, nightNow, cam) {
+    if (!group) return; t += dt; night.value = nightNow; levels(cam);
     glowM.opacity = .07 + .4 * nightNow; khM.emissiveIntensity = .1 + .5 * nightNow; roofM.emissiveIntensity = .08 + .4 * nightNow; valM.emissiveIntensity = .1 + .4 * nightNow;
     const step = t * 3 | 0; if (step !== last && anim.bulbs) { last = step; const im = anim.bulbs; for (let i = 0; i < im.count; i++) im.setColorAt(i, C.set(BULB[(i + step) % BULB.length]).multiplyScalar((.8 + 1.3 * nightNow) * ((i + step) % 3 ? 1 : .55))); im.instanceColor.needsUpdate = true; }
   }
-  function clear() { if (!group) return; S.remove(group); group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); geos.forEach(g => g.dispose()); geos.length = 0; group = null; anim.bulbs = null; }
+  function clear() { if (!group) return; S.remove(group); group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); geos.forEach(g => g.dispose()); geos.length = 0; batch?.dispose(); batch = null; group = null; anim.bulbs = null; }
   return { build, clear, draw, W, night, get group() { return group; } };
 }

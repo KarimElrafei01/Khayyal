@@ -62,8 +62,8 @@ export async function makeCars(group, solid, gate, ctx, people) {
     // from newc through the entry lane to the ring, round it, and straight up the drive
     const a = Math.acos((h.x - E.x) / (E.rx - 1.6)) * (h.south ? 1 : -1), arc = (a0, a1) => Array.from({ length: 25 }, (_, k) => ringAt(a0 + (a1 - a0) * k / 24, -1.6));
     const turnIn = [h.x, ringAt(a, -1.6)[1] + (h.south ? 1.6 : -1.6)];
-    const inbound = [[318.1, -128], [318.1, -106], [317, -99.5], [313.5, ENTER], [309, ENTER], [298, ENTER], [291.5, -96.5], ...arc(h.south ? .08 : -.05, a), turnIn, [h.x, h.z]];
-    const back = [[h.x, h.z], turnIn, ...arc(a, h.south ? .14 : -.12), [291.5, -89.5], [298, LEAVE], [309, LEAVE], [313.4, LEAVE], [316.4, -86.2], [317.8, -83], [318.1, -79], [318.1, -46]];   // into the near lane, whose cars drive towards +z
+    const inbound = [[318.1, -128], [318.1, -101], [316.6, -97.2], [313.5, ENTER], [309, ENTER], [298, ENTER], [291.5, -96.5], ...arc(h.south ? .08 : -.05, a), turnIn, [h.x, h.z]];
+    const back = [[h.x, h.z], turnIn, ...arc(a, h.south ? .14 : -.12), [291.5, -89.5], [298, LEAVE], [309, LEAVE], [313.4, LEAVE], [316.8, -86.8], [318.1, -84.2], [318.1, -79], [318.1, -46]];   // into the near lane, whose cars drive towards +z
     return { inbound, back: back };
   };
   homes.forEach((h, i) => { const c = car([0, 1, 2][i], PAINT[[0, 3, 1][i]], true); c.g.name = 'compound-car'; group.add(c.g); const box = solid.add(0, 0, c.hx, c.hz, Y, Y + 1.5);
@@ -73,39 +73,44 @@ export async function makeCars(group, solid, gate, ctx, people) {
   const seen = (x, z, hero) => { const d = Math.hypot(x - hero.x, z - hero.z); return d < 90 && people.inView(x, z, 3); };
   const start = (m, path, reverse) => { m.path = path; m.at = 1; m.v = 0; m.reverse = reverse; };
   // is anything just ahead of him: the hero, a person of the compound, another car, the city's traffic
-  const blockedAhead = (m, dx, dz, hero) => { const chk = (x, z, r) => { const ex = x - m.x, ez = z - m.z, f = ex * dx + ez * dz, side = Math.abs(ex * dz - ez * dx); return f > m.hz * .5 && f < m.hz + 1.2 + m.v * .9 + r && side < m.hx + r; };
-    if (Math.abs(hero.y) < 2 && chk(hero.x, hero.z, .45)) return true; for (const p of people.list) if (p.vis && !p.car && chk(p.x, p.z, .35)) return true;
-    for (const o of movers) if (o !== m && o.state !== 'away' && chk(o.x, o.z, o.hx)) return true; const dyn = ctx.city.parts.cars?.dynamic || []; for (const o of dyn) { if (!o.h || Math.abs(o.x - m.x) > 16 || Math.abs(o.z - m.z) > 16) continue;
-      const sn = Math.sin(o.yaw), cs = Math.cos(o.yaw), ex = o.x - m.x, ez = o.z - m.z, f = ex * dx + ez * dz, side = Math.abs(ex * dz - ez * dx), along = Math.abs(sn * dx + cs * dz), rf = along * o.hz + (1 - along) * o.hx + (along < .9 ? o.hx * .5 : 0), rs = along * o.hx + Math.sqrt(1 - along * along) * o.hz;
-      if (f > 0 && f - rf < m.hz + 1.3 + m.v * .9 + m.v * m.v / 12 && side < m.hx + rs + .15) return 'traffic'; }
+  // another car ahead, by its whole length and width as seen along the way this one is going: centres alone let them sink into each other
+  const nearCar = (m, o, dx, dz) => { const sn = Math.sin(o.yaw), cs = Math.cos(o.yaw), ex = o.x - m.x, ez = o.z - m.z, f = ex * dx + ez * dz, side = Math.abs(ex * dz - ez * dx), along = Math.min(1, Math.abs(sn * dx + cs * dz)), rf = along * o.hz + (1 - along) * o.hx + (along < .9 ? o.hx * .5 : 0), rs = along * o.hx + Math.sqrt(1 - along * along) * o.hz;
+    return f > 0 && f - rf < m.hz + 1.3 + m.v * .9 + m.v * m.v / 12 && side < m.hx + rs + .15; };
+  // one resident's car at a time drives inside the walls, the others wait at home: the ring lane serves both directions
+  const busy = m => movers.some(o => o !== m && (o.state === 'coming' || o.state === 'leaving' && o.x < 314));
+  const blockedAhead = (m, dx, dz, hero) => { const near = o => nearCar(m, o, dx, dz); const chk = (x, z, r) => { const ex = x - m.x, ez = z - m.z, f = ex * dx + ez * dz, side = Math.abs(ex * dz - ez * dx); return f > m.hz * .5 && f < m.hz + 1.2 + m.v * .9 + r && side < m.hx + r; };
+    if (Math.abs(hero.y) < 2 && chk(hero.x, hero.z, .45)) return true; for (const p of people.list) if (p.vis && !p.car && p.post !== 'cart' && chk(p.x, p.z, .35)) return true;
+    const k = people.cart; if (k && near({ x: k.x, z: k.z, yaw: k.yaw, hx: .65, hz: 1.2 })) return true;
+    for (const o of movers) if (o !== m && o.state !== 'away' && near(o)) return true;
+    const dyn = ctx.city.parts.cars?.dynamic || []; for (const o of dyn) { if (!o.h || Math.abs(o.x - m.x) > 16 || Math.abs(o.z - m.z) > 16) continue; if (m.x > 314.8 && !o.vx && !o.vz && Math.abs(o.x - 318.1) > 1.8 && Math.abs(o.x - 318.1) < 2.6) continue; if (!(m.ghost > 0 && o.z < m.z - 1) && near(o)) return 'traffic'; }
     // out of the gate he joins the near lane: only into a gap
-    if (m.state === 'leaving' && m.x > 311 && m.x < 314.2) { const w = m.waited > 6 ? .35 : 1;   // after a while a smaller gap will do: the city's cars see him and brake
-      for (const o of dyn) if (o.h && Math.abs(o.x - 318.1) < 1.6 && Math.abs(o.y || 0) < 2.5 && o.z > -88 - 30 * w && o.z < -76 && (o.vz > .6 || o.z > -94)) return 'traffic'; }
+    if (m.state === 'leaving' && m.x > 311 && m.x < 314.2) {
+      for (const o of dyn) if (o.h && Math.abs(o.x - 318.1) < 1.6 && Math.abs(o.y || 0) < 2.5 && o.z > -118 && o.z < -76 && (o.vz > .6 || o.z > -94)) return 'traffic'; }
     return false; };
   // what the city's traffic sees of a resident's car on the road: three rounds, moving
   const points = [], tell = () => { const O = ctx.city.parts.cars?.obstacles; if (!O) return; let n = 0;
-    for (const m of movers) if (m.state !== 'away' && m.state !== 'home' && m.x > 312 && !(m.ghost > 0)) for (const k of [-1, 0, 1]) { const p = points[n] ||= { y: 0, r: 1 }, sn = Math.sin(m.yaw), cs = Math.cos(m.yaw), l = k * (m.hz - .95); p.x = m.x + sn * l; p.z = m.z + cs * l; p.vx = sn * m.v; p.vz = cs * m.v; p.r = m.hx; if (!p.in) { p.in = true; O.push(p); } n++; }
+    for (const m of movers) if (m.state !== 'away' && m.state !== 'home' && m.x > 312) for (const k of [-1, 0, 1]) { const p = points[n] ||= { y: 0, r: 1 }, sn = Math.sin(m.yaw), cs = Math.cos(m.yaw), l = k * (m.hz - .95); p.x = m.x + sn * l; p.z = m.z + cs * l; p.vx = sn * m.v; p.vz = cs * m.v; p.r = m.hx; if (!p.in) { p.in = true; O.push(p); } n++; }
     for (; n < points.length; n++) points[n].x = points[n].z = 1e5; };
-  const clearRoad = () => !(ctx.city.parts.cars?.dynamic || []).some(o => o.h && Math.abs(o.x - 318.1) < 2.5 && Math.abs(o.z + 128) < 14);
+  const clearRoad = () => !(ctx.city.parts.cars?.dynamic || []).some(o => o.h && Math.abs(o.x - 318.1) < 1.6 && Math.abs(o.z + 128) < 14);
   function step(dt, hero) {
     tell();
     for (const m of movers) {
       m.t -= dt;
       { const near = Math.hypot(m.x - hero.x, m.z - hero.z) < 24; m.lods[0].visible = near; m.lods[1].visible = !near; }
-      if (m.state === 'home') { if (m.t <= 0) { m.state = 'leaving'; m.phase = 'back'; start(m, m.r.back, true); } }
-      else if (m.state === 'away') { if (m.t <= 0 && !seen(318, -128, hero) && clearRoad()) { m.state = 'coming'; m.x = 318.1; m.z = -128; m.yaw = 0; m.g.visible = m.box.on = true; start(m, m.r.inbound, false); } continue; }
+      if (m.state === 'home') { if (m.t <= 0 && !busy(m)) { m.state = 'leaving'; m.phase = 'back'; start(m, m.r.back, true); } }
+      else if (m.state === 'away') { if (m.t <= 0 && !busy(m) && !seen(318, -128, hero) && clearRoad()) { m.state = 'coming'; m.x = 318.1; m.z = -128; m.yaw = 0; m.g.visible = m.box.on = true; start(m, m.r.inbound, false); } continue; }
       if (!m.path) continue;
       const [tx, tz] = m.path[m.at], ex = tx - m.x, ez = tz - m.z, d = Math.hypot(ex, ez);
       // the first leg out of a drive is driven backwards
       const rev = m.reverse && m.at === 1, dx = d > 1e-4 ? ex / d : 0, dz = d > 1e-4 ? ez / d : 1;
       const arm = gate.arms[m.state === 'coming' ? 0 : 1], toGate = m.state === 'coming' ? m.x - 308.4 : 304.8 - m.x, atGate = Math.abs(m.z - (m.state === 'coming' ? ENTER : LEAVE)) < 1.5 && toGate > 0 && toGate < 7 + m.hz;
-      let want = m.path.length - m.at < 3 || m.at < 3 && m.state === 'leaving' ? 1.6 : m.x > 311 ? 5 : 3.4;
+      let want = m.path.length - m.at < 3 && m.state === 'coming' || m.at < 3 && m.state === 'leaving' ? 1.6 : m.x > 311 ? 5 : 3.4;
       if (atGate) { if (!m.asked) { m.asked = true; m.wait = 1.6 + Math.random(); } m.wait -= dt; if (m.wait <= 0) arm.req = true; if (arm.k < .95) want = Math.min(want, Math.max(0, (toGate - m.hz - .4) * .8)); else want = 2.4; }
       else if (m.asked) { if (Math.abs(m.x - 306.6) < m.hz + 2.4) arm.req = true; else m.asked = false; }
       // he, a neighbour or a car in the way: stop, and wait for as long as it takes
-      const why = blockedAhead(m, dx, dz, hero); if (why && !(why === 'traffic' && m.ghost > 0)) want = 0;
-      // he and a city car waiting for each other: let go after a while, out of sight at once, in sight by creeping on
-      m.ghost = Math.max(0, (m.ghost || 0) - dt); m.jam = why === 'traffic' && m.v < .05 && m.x > 314.8 ? (m.jam || 0) + dt : 0; if (m.jam > 10) { m.jam = 0; m.ghost = 5; } m.waited = m.v > 1.5 ? 0 : (m.waited || 0) + (want === 0 ? dt : 0);
+      const why = blockedAhead(m, dx, dz, hero); if (why) want = 0;
+      // he and a city car waiting for each other: after a while he goes on past one that is behind him in the lane (never into one ahead)
+      m.ghost = Math.max(0, (m.ghost || 0) - dt); m.jam = why === 'traffic' && m.v < .05 && m.x > 314.8 && m.x < 317.5 ? (m.jam || 0) + dt : 0; if (m.jam > 10) { m.jam = 0; m.ghost = 5; } m.waited = m.v > 1.5 ? 0 : (m.waited || 0) + (want === 0 ? dt : 0);
       m.v += Math.max(-7 * dt, Math.min(1.6 * dt, want - m.v)); if (m.v < 0) m.v = 0;
       const go = Math.min(d, m.v * dt); m.x += dx * go; m.z += dz * go;
       const head = rev ? Math.atan2(-dx, -dz) : Math.atan2(dx, dz); let dy = Math.atan2(Math.sin(head - m.yaw), Math.cos(head - m.yaw)); if (go > 1e-4) { const turn = Math.max(-1, Math.min(1, dy)) * Math.min(1, go * 1.1); m.yaw += turn; m.steer += (Math.max(-.5, Math.min(.5, dy)) - m.steer) * Math.min(1, dt * 6); }

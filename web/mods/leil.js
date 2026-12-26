@@ -2,16 +2,15 @@
 // T jumps to the next of morning, golden hour and night. Y turns the Ramadan evening on and off. The clock at the top right opens the same as buttons.
 import { makeLight } from './leil/light.js';
 
-// two poses for Ramadan, added to the people's clip table before the city bakes it: eating at a table, and walking with a drum
+// a pose for Ramadan, added to the people's clip table before the city bakes it: eating at a table
 if (globalThis.KH_TOWN) try {
   const { CLIPS, clipNames, clipIndex } = await import(`../${globalThis.KH_TOWN}/people-clips.js`);
   const add = (n, c) => { if (!CLIPS[n]) { CLIPS[n] = c; clipIndex[n] = clipNames.length; clipNames.push(n); } };
   add('eatsit', { n: 24, loop: 1, dur: 3.6, f: u => { const a = Math.max(0, Math.sin(u * Math.PI * 2)) ** .7, p = CLIPS.sit.f(u), mix = (x, y) => x + (y - x) * a;
     return { ...p, sp: p.sp + .05 + .06 * a, np: p.np + .2 - .1 * a, Lux: .16, Luy: -.82, Luz: .46, Llx: -.3, Lly: -.05, Llz: .95, Rux: mix(.16, .24), Ruy: mix(-.82, -.62), Ruz: mix(.46, .7), Rlx: mix(-.3, -.62), Rly: mix(-.02, .78), Rlz: mix(.95, .12) }; } });
-  add('drumwalk', { ...CLIPS.walkS, f: u => { const beat = Math.max(0, Math.sin(u * Math.PI * 4));
-    return { ...CLIPS.walkS.f(u), Lux: .28, Luy: -.82, Luz: .3, Llx: -.55, Lly: -.05, Llz: .82, Lc: .7, Rux: .28, Ruy: -.8, Ruz: .36, Rlx: -.42, Rly: .05 + .42 * beat, Rlz: .85, Rc: .85 }; } });
 } catch (e) { console.warn('daytime: poses left out', e.message); }
 
+if (globalThis.KH_TOWN) await import('./leil/maeda.js').catch(e => console.warn(e.message));
 const JUMPS = [['Morning', 'الصبح', 8], ['Noon', 'الضهر', 12.2], ['Golden hour', 'العصرية', 17], ['Night', 'بالليل', 21.5]], CYCLE = [8, 17, 21.5];
 export async function init(ctx) {
   if (!ctx.city?.town) return {};
@@ -43,6 +42,7 @@ export async function init(ctx) {
     box.append(face, panel); document.body.append(box);
   }
   if (ramadan) { barR = ctx.button?.('ramadan', 'Y', 'Ramadan', down => { if (down) setRamadan(!clock.ramadan); }); barR?.setAttribute('aria-pressed', false); }
+  if (ramadan && !ctx.TEST) await ramadan.prepare();
   if (QS.has('ramadan')) { setRamadan(true); await ramadan?.ready(); }
   const paint = () => { if (!face) return; const m = Math.floor(clock.hour * 60 / 5) * 5, s = String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); if (s !== shown) { shown = s; face.txt.textContent = s; face.dot.className = clock.hour >= 18.6 || clock.hour < 5.6 ? 'n' : ''; } };
   return {

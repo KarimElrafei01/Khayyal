@@ -5,6 +5,24 @@ import { GLTFLoader } from '/node_modules/three/examples/jsm/loaders/GLTFLoader.
 import { mergeGeometries } from '/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js';
 const KIND = { wood: 1, darkwood: 1, cane: 1, brass: 2, gold: 2, silver: 2, iron: 2, skin: 3, velvet: 4, cord: 4, cottonwhite: 4, amber: 5, screen: 5 };
 
+// The highest point of a surface along axis h above (u, v) in the other two, or null: what a ray straight down that axis would hit
+// first, found by walking the triangles directly (three's ray cast costs some twenty times more, and froze the first wedding)
+export function surfaceAt(geo, u, v, h) {
+  const P = geo.attributes.position, A = P.isInterleavedBufferAttribute ? null : P.array, I = geo.index?.array, n = I ? I.length : P.count; let best = null;
+  const at = (i, k) => A && !P.normalized ? A[i * P.itemSize + k] : P.getComponent(i, k), U = h === 0 ? 1 : 0, V = h === 2 ? 1 : 2;
+  const a = (i, q) => I ? I[i + q] : i + q;
+  for (let i = 0; i < n; i += 3) {
+    const i0 = a(i, 0), i1 = a(i, 1), i2 = a(i, 2), x0 = at(i0, U) - u, x1 = at(i1, U) - u, x2 = at(i2, U) - u;
+    if (x0 > 0 && x1 > 0 && x2 > 0 || x0 < 0 && x1 < 0 && x2 < 0) continue;
+    const y0 = at(i0, V) - v, y1 = at(i1, V) - v, y2 = at(i2, V) - v;
+    if (y0 > 0 && y1 > 0 && y2 > 0 || y0 < 0 && y1 < 0 && y2 < 0) continue;
+    const w0 = x1 * y2 - x2 * y1, w1 = x2 * y0 - x0 * y2, w2 = x0 * y1 - x1 * y0, d = w0 + w1 + w2;
+    if (d > -1e-12 && d < 1e-12 || !(w0 >= 0 && w1 >= 0 && w2 >= 0 || w0 <= 0 && w1 <= 0 && w2 <= 0)) continue;
+    const z = (w0 * at(i0, h) + w1 * at(i1, h) + w2 * at(i2, h)) / d; if (best === null || z > best) best = z;
+  }
+  return best;
+}
+
 export function kitMaterial(night = { value: 0 }) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.25 });
   m.onBeforeCompile = s => {

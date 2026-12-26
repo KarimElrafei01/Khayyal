@@ -1,0 +1,6 @@
+# pot lid scale: spun aluminium with rings and a black knob, axis +Z, radius 75 mm
+al = (0.72, 0.73, 0.74)
+lid = revolve([(0,0),(0.075,0),(0.077,0.004),(0.072,0.008),(0.066,0.006),(0.055,0.014),(0.040,0.012),(0.036,0.019),(0.016,0.024),(0,0.025)], segs=48) | mat("aluminium", color=al, metallic=1.0, roughness=0.38)
+ringa = torus(0.046, 0.0016, segs=48, rings=6) | move(0,0,0.0145) | mat("aluminium", color=al, metallic=1.0, roughness=0.22)
+knob = revolve([(0,0.023),(0.008,0.023),(0.007,0.031),(0.015,0.036),(0.015,0.044),(0.009,0.048),(0,0.049)], segs=28) | mat("handle", color=(0.05,0.05,0.06), metallic=0.2, roughness=0.45)
+screw = sphere(0.004, segs=10, rings=6) | move(0,0,0.049) | mat("aluminium", color=al, metallic=1.0, roughness=0.3)

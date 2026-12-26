@@ -121,6 +121,16 @@ function paintCloth() {                                   // striped awning canv
   return tex(a);
 }
 
+function paintPane() {                                    // what shows through a window: the lit room, shelves of glasses, a hanging lamp
+  const c = loader(), [a, g] = c(256, 384), gr = g.createLinearGradient(0, 0, 0, 384);
+  gr.addColorStop(0, '#241a12'); gr.addColorStop(.45, '#5a3a1e'); gr.addColorStop(1, '#1c130c'); g.fillStyle = gr; g.fillRect(0, 0, 256, 384);
+  blotch(g, 150, 118, 140, 'rgba(255,196,110,A)', .75); g.fillStyle = '#ffe3ae'; g.beginPath(); g.arc(150, 118, 9, 0, 7); g.fill(); g.fillStyle = '#1a100a'; g.fillRect(149, 0, 2, 108);
+  for (const y of [210, 262]) { g.fillStyle = 'rgba(30,16,8,.85)'; g.fillRect(12, y, 232, 8); for (let x = 20; x < 232; x += rg(14, 24)) { const h = rg(14, 34); g.fillStyle = `rgba(${rg(20, 70)},${rg(14, 40)},${rg(8, 24)},.9)`; g.fillRect(x, y - h, rg(7, 13), h); g.fillStyle = 'rgba(255,214,150,.35)'; g.fillRect(x + 1, y - h, 2, h); } }
+  const sh = g.createLinearGradient(0, 0, 256, 384); sh.addColorStop(.25, 'rgba(190,215,225,0)'); sh.addColorStop(.38, 'rgba(190,215,225,.16)'); sh.addColorStop(.52, 'rgba(190,215,225,0)'); g.fillStyle = sh; g.fillRect(0, 0, 256, 384);
+  speck(g, 256, 384, 900, .12);
+  return tex(a, true, false);
+}
+
 // ---------- geometry helpers: everything static is merged into one mesh per material
 function bins() {
   const B = new Map();
@@ -199,7 +209,65 @@ export async function makeAhwa(parent, { F = null, S = null, pause = null } = {}
   string([x0 - .2, Y + 3.05, z0 - .1], [14.2, Y + 3.25, -97.9], .42, 14); string([x1 + .2, Y + 3.05, z0 - .1], [34.9, Y + 4.45, -99.25], .2, 14);
   string([14.2, Y + 3.25, -97.9], [34.9, Y + 4.45, -99.25], .15, 30);
   string([x0 - .2, Y + 3.0, z0 - .2], [34.9, Y + 4.4, -99.25], .2, 22);
+  // ---- the outsides of the two side walls, in the manner of the front: a second skin of masonry gives the arched windows a real reveal
+  // (the room's own wall stays as it was behind it), with louvred shutters, stone sills and plinth, the fascia carried round, corner posts
+  const paneM = std({ map: await step(paintPane), roughness: .25, metalness: .1 }); paneM.emissive.set(0xffffff); paneM.emissiveMap = paneM.map; paneM.userData.noCast = true;
+  const shut = std({ color: 0x2f6a58, roughness: .62, normalMap: WD.normalMap }), sill = std({ color: 0xb6a58a, roughness: .8, normalMap: P.normalMap }), pipe = std({ color: 0x6d6a62, roughness: .55, metalness: .6 });
+  // the shade that collects where the wall meets the pavement and under the cornice (there is no screen-space occlusion in the game)
+  const aoTex = (() => { const c = loader(), [a, g] = c(8, 64), gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(22,12,5,.62)'); gr.addColorStop(.45, 'rgba(22,12,5,.2)'); gr.addColorStop(1, 'rgba(22,12,5,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64); return tex(a, true, false); })();
+  const aoM = new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), aoG = [];
+  for (const sx of [-1, 1]) {
+    const inner = sx < 0 ? x0 : x1, D = .12, face = inner + sx * D, zc = (z0 + z1) / 2, len = z1 - z0;
+    // a box on this wall: u = along it (world z), v = height over the pavement, o = how far its middle stands out from the face
+    const at = (mat, u, v, o, du, dv, dt, scale = 1) => B.box(mat, face + sx * o, Y + v, u, dt, dv, du, scale);
+    const turned = (mat, u, v, o, du, dv, dt, rx = 0, rz = 0) => B.add(mat, new THREE.BoxGeometry(dt, dv, du).rotateX(rx).rotateZ(rz).translate(face + sx * o, Y + v, u));
+    const arch = (p, c, hw, s0, sp, top) => { p.moveTo(c - hw, s0); p.lineTo(c + hw, s0); p.lineTo(c + hw, sp); p.quadraticCurveTo(c + hw, top - .08, c, top); p.quadraticCurveTo(c - hw, top - .08, c - hw, sp); p.lineTo(c - hw, s0); return p; };
+    // a flat shape drawn in (z, y), given thickness and laid on the wall from `from` outwards
+    const slab = (mat, shape, from, depth, scale, bevel = 0) => { const g = new THREE.ExtrudeGeometry(shape, { depth: depth - bevel, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 1, curveSegments: 10 });
+      const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / scale, uv.getY(i) / scale); g.rotateY(-PI / 2); g.translate(sx < 0 ? inner - from : inner + from + depth - bevel, 0, 0); return B.add(mat, g); };
+    const WIN = [z0 + 1.15, z1 - 1.25], HW = .44, S0 = 1.46, SP = 2.36, TOP = 2.86;
+    // dado, ledge and plaster of the new skin
+    B.box(tiles, inner + sx * D / 2, Y + TH / 2, zc, D, TH, len, 1.2); B.box(wood, inner + sx * (D / 2 + .012), Y + TH + .02, zc, D + .03, .055, len + .02, 1);
+    const up = new THREE.Shape(); up.moveTo(z0, Y + TH); up.lineTo(z1, Y + TH); up.lineTo(z1, Y + ROOM.h); up.lineTo(z0, Y + ROOM.h); up.lineTo(z0, Y + TH);
+    for (const c of WIN) up.holes.push(arch(new THREE.Path(), c, HW, Y + S0, Y + SP, Y + TOP));
+    slab(wall, up, 0, D, 2);
+    for (let u = z0; u < z1 - .05; u += .565) at(sill, u + .28, .14, .02, .552, .28, .05); // plinth stones
+    for (const c of WIN) {
+      { const g = new THREE.PlaneGeometry(HW * 2 + .02, TOP - S0).rotateY(sx * PI / 2).translate(inner + sx * .006, Y + (S0 + TOP) / 2, c); B.add(paneM, g); }
+      at(wood, c, (S0 + TOP) / 2, -.075, .045, TOP - S0, .03); at(wood, c, SP, -.075, HW * 2, .05, .034); at(wood, c, (S0 + SP) / 2, -.08, HW * 2, .03, .024);
+      for (const q of [-.22, .22]) at(wood, c + q, (S0 + SP) / 2, -.085, .022, SP - S0, .018);
+      for (const a of [-.75, .75]) turned(wood, c + Math.sin(a) * .2, SP + Math.cos(a) * .2, -.08, .022, .42, .02, a);
+      const ring = arch(new THREE.Shape(), c, HW + .085, Y + S0 - .06, Y + SP, Y + TOP + .11); ring.holes.push(arch(new THREE.Path(), c, HW, Y + S0, Y + SP, Y + TOP)); slab(wood, ring, D, .045, 1, .008); // (the hole must stay inside the outline, or it is not cut)
+      at(sill, c, S0 - .045, .05, HW * 2 + .24, .08, .14); at(sill, c, S0 - .12, .025, HW * 2 + .08, .07, .06);
+      at(wood, c, TOP + .13, .035, .1, .13, .05); // keystone
+      for (const d of [-1, 1]) { // shutters, swung back nearly flat, each a little ajar
+        const h = c + d * (HW + .095), W = .36, mid = h + d * W / 2, lean = .035;
+        for (const q of [0, W - .05]) at(shut, h + d * (q + .025), (S0 + SP) / 2, lean + q * .12, .05, SP - S0, .035);
+        for (const v of [S0 + .035, (S0 + SP) / 2, SP - .035]) at(shut, mid, v, lean + .022, W - .08, .07, .032);
+        for (let v = S0 + .11; v < SP - .08; v += .062) if (abs(v - (S0 + SP) / 2) > .05) turned(shut, mid, v, lean + .022, W - .09, .058, .011, 0, sx * .62);
+        for (const v of [S0 + .16, SP - .16]) at(iron, h + d * .06, v, lean + .045, .14, .026, .006);
+      }
+    }
+    // the fascia and cornice come round from the front, on small brackets
+    at(wood, zc, 3.2, .02, len + .08, .24, .09); at(wood, zc, 3.36, .05, len + .2, .07, .17); at(wood, zc, 3.06, .012, len, .03, .03);
+    for (let u = z0 + .2; u < z1 - .1; u += .34) { at(wood, u, 3.05, .045, .07, .06, .08); at(wood, u, 2.995, .028, .05, .05, .045); }
+    // corner posts, matching those of the front
+    for (const u of [z0 + .055, z1 - .08]) { at(wood, u, 1.55, .01, .13, 3.1, .13, .8); at(wood, u, .14, .01, .19, .28, .19, .8); for (const v of [1.02, 2.3, 2.38]) at(wood, u, v, .01, .17, .045, .17, .8); }
+    // a lantern on an iron arm between the windows, and the rain pipe by the back corner
+    const lu = (WIN[0] + WIN[1]) / 2;
+    at(iron, lu, 2.86, .09, .022, .022, .18); turned(iron, lu, 2.78, .06, .016, .016, .17, 0, sx * .75); at(iron, lu, 2.82, .17, .012, .08, .012);
+    at(bulbGlass, lu, 2.66, .17, .1, .17, .1); at(iron, lu, 2.765, .17, .15, .035, .15); at(iron, lu, 2.8, .17, .08, .035, .08); at(iron, lu, 2.56, .17, .11, .025, .11);
+    for (const du of [-.052, .052]) for (const dx of [-.052, .052]) at(iron, lu + du, 2.66, .17 + dx, .01, .19, .01);
+    pools.push([face + sx * .5, lu]);
+    { const u = z1 - .25, g = new THREE.CylinderGeometry(.034, .034, 2.98, 10).translate(face + sx * .06, Y + 1.61, u); B.add(pipe, g);
+      for (const v of [.55, 1.6, 2.7]) at(pipe, u, v, .045, .1, .035, .06); turned(pipe, u, .1, .1, .07, .15, .07, 0, sx * -.7); }
+    // dark edge of each strip against the wall or the cornice (the canvas top is v = 1, which these rotations put there)
+    aoG.push(new THREE.PlaneGeometry(len, .55).rotateX(-PI / 2).rotateY(sx * PI / 2).translate(face + sx * (.04 + .275), Y + .018, zc));
+    aoG.push(new THREE.PlaneGeometry(len, .34).rotateY(sx * PI / 2).translate(face + sx * .004, Y + 3.08 - .17, zc));
+    col(sx < 0 ? face - .06 : inner, sx < 0 ? inner : face + .06, z0, z1, ROOM.h);
+  }
   B.build(group);
+  { const m = new THREE.Mesh(mergeGeometries(aoG), aoM); m.renderOrder = 1; group.add(m); }
   // ---- the light of the bulbs, without a single lamp: one top-down picture of where it falls. The ground is brightened by it (times
   // what is already there, so the tiles keep their pattern) and lamp() lets furniture and people take it on their own colour.
   const LX = 11, LZ = -101, LW = 27, LD = 13;
@@ -300,7 +368,7 @@ export async function makeAhwa(parent, { F = null, S = null, pause = null } = {}
       const i = colliders.indexOf(bigCol); if (on && i < 0) colliders.push(bigCol); else if (!on && i >= 0) colliders.splice(i, 1); },
     update(night = .2, time = 0, live = false) { const f = .78 + .12 * sin(time * 7.3) + .1 * sin(time * 17.9) * sin(time * 2.7); lampU.uTv.value.set(.35, .55, 1).multiplyScalar(big?.visible && live ? (.2 + .8 * night) * f : 0); if (abs(night - lastNight) < .01) return;
       lampU.uWarm.value.set(1, .66, .36).multiplyScalar(.1 + 1.3 * night); groundM.color.setRGB(1, .7, .42).multiplyScalar(.06 + .56 * night);
-      tubeWall.opacity = .05 + .2 * night; tubeFloor.opacity = .02 + .09 * night; tubeM.emissiveIntensity = .5 + 1.1 * night; lastNight = night; const e = .09 + .3 * night; for (const m of [wall, tiles, floorM, wood, ceil, boardM]) m.emissiveIntensity = e; signM.emissiveIntensity = .05 + .5 * night; clothM.emissiveIntensity = .12 + .5 * night; bulbGlass.emissiveIntensity = 1.1 + 2.6 * night; },
+      tubeWall.opacity = .05 + .2 * night; tubeFloor.opacity = .02 + .09 * night; tubeM.emissiveIntensity = .5 + 1.1 * night; lastNight = night; const e = .09 + .3 * night; for (const m of [wall, tiles, floorM, wood, ceil, boardM]) m.emissiveIntensity = e; signM.emissiveIntensity = .05 + .5 * night; clothM.emissiveIntensity = .12 + .5 * night; bulbGlass.emissiveIntensity = 1.1 + 2.6 * night; paneM.emissiveIntensity = .2 + .85 * night; },
   };
   api.matchSet(false); api.update();
   return api;

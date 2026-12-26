@@ -1,0 +1,19 @@
+# The old flit pump (tolombet el-flit), filled with molokhia. Origin = hand on the barrel, nozzle toward -Y, up +Z.
+def ringy(y,R,r,z=0) = torus(R,r,segs=40,rings=8) | rot(90,0,0) | move(0,y,z)
+barrel = cyl(0.026,0.34,segs=48,axis=y,at=(0,-0.06,0)) | mat("brass_body", color=(0.70,0.48,0.14), metallic=0.9, roughness=0.32) | group("f/barrel")
+collars = [ringy(y,0.0272,0.0042) for y in [0.108,0.095,-0.05,-0.215,-0.228]] | mat("brass_dark", color=(0.48,0.30,0.08), metallic=0.9, roughness=0.4) | group("f/collars")
+cap = revolve([(0,0),(0.029,0),(0.029,0.018),(0.018,0.028),(0.008,0.030),(0.008,0.026),(0,0.026)], segs=40) | rot(-90,0,0) | move(0,0.108,0) | mat("tin", color=(0.42,0.43,0.42), metallic=0.8, roughness=0.42) | group("f/cap")
+nose = revolve([(0,0),(0.026,0),(0.022,0.014),(0.009,0.040),(0.009,0.058),(0.014,0.064),(0.014,0.074),(0,0.074)], segs=40) | rot(90,0,0) | move(0,-0.228,0) | mat("tin", color=(0.42,0.43,0.42), metallic=0.8, roughness=0.42) | group("f/nose")
+holes = [cyl(0.0018,0.004,segs=10,axis=y,at=(0.0068*cos(a*pi/3),-0.3025,0.0068*sin(a*pi/3))) for a in range(6)] + [cyl(0.0025,0.004,axis=y,at=(0,-0.3025,0))] | mat("black_hole", color=(0.01,0.02,0.0), roughness=0.9) | group("f/holes")
+# the tank under the nose
+_tz = -0.085
+tank = revolve([(0,0),(0.058,0),(0.064,0.006),(0.064,0.012),(0.060,0.014),(0.060,0.076),(0.064,0.078),(0.064,0.084),(0.056,0.090),(0.020,0.096),(0,0.096)], segs=56) | move(0,-0.165,_tz-0.046) | mat("tin_paint", color=(0.06,0.24,0.09), metallic=0.45, roughness=0.42) | group("f/tank")
+ribs = [torus(0.0605,0.0022,segs=56,rings=6) | move(0,-0.165,_tz-0.046+z) for z in [0.026,0.036,0.064]] | mat("tin", color=(0.5,0.5,0.46), metallic=0.8, roughness=0.4) | group("f/ribs")
+neck = cyl(0.011,0.030,at=(0,-0.165,-0.030)) | mat("brass_dark", color=(0.48,0.30,0.08), metallic=0.9, roughness=0.4) | group("f/neck")
+filler = revolve([(0,0),(0.016,0),(0.016,0.012),(0.019,0.014),(0.019,0.022),(0,0.024)], segs=24) | move(0,-0.130,_tz+0.046) | mat("brass_dark", color=(0.48,0.30,0.08), metallic=0.9, roughness=0.4) | group("f/filler")
+knurl = [box(0.003,0.003,0.009,at=(0.019*cos(a*pi/9),-0.130+0.019*sin(a*pi/9),_tz+0.064)) for a in range(18)] | mat("brass_dark", color=(0.48,0.30,0.08), metallic=0.9, roughness=0.4) | group("f/knurl")
+brace = tube([(0,-0.075,-0.023),(0,-0.108,-0.058)], r=0.0055) | mat("brass_dark", color=(0.48,0.30,0.08), metallic=0.9, roughness=0.4) | group("f/brace")
+drips = [tube(bezier([(0.064*sin(a),-0.165-0.064*cos(a),_tz+0.040),(0.069*sin(a),-0.165-0.069*cos(a),_tz+0.010),(0.066*sin(a),-0.165-0.066*cos(a),_tz-l)],segs=10), r=0.006) | add(sphere(0.0085,segs=12,rings=8), at=[(0.066*sin(a),-0.165-0.066*cos(a),_tz-l)]) for (a,l) in [(0.5,0.02),(1.1,0.045),(-0.8,0.01),(2.6,0.03),(-2.1,0.038)]] | mat("molokhia", color=(0.045,0.17,0.010), roughness=0.14) | group("f/drips")
+goo = sphere(0.017,segs=20,rings=10) | scale(1.2,1,0.55) | move(0,-0.130,_tz+0.072) | deform("noise", amount=0.004, scale=90, seed=2) | mat("molokhia", color=(0.045,0.17,0.010), roughness=0.14) | group("f/goo")
+ooze = tube(bezier([(0,-0.301,-0.006),(0,-0.305,-0.022),(0,-0.303,-0.040)],segs=8), r=0.0045) | add(sphere(0.007,segs=12,rings=8), at=[(0,-0.303,-0.042)]) | mat("molokhia", color=(0.045,0.17,0.010), roughness=0.14) | group("f/ooze")
+solder = [sphere(0.0042,segs=8,rings=5) | move(0.0245*cos(a*pi/6),-0.19,0.0245*sin(a*pi/6)) for a in range(12)] | mat("tin", color=(0.55,0.55,0.52), metallic=0.8, roughness=0.35) | group("f/solder")

@@ -1,0 +1,36 @@
+# Mamluk shaffron (horse face plate). X across, Y from poll (0) down to the nose (0.56), Z lift off the face. metres.
+steel_c = (0.56, 0.58, 0.62)
+gold_c = (0.93, 0.70, 0.30)
+_half = [(0.035,0.0),(0.085,0.018),(0.118,0.07),(0.126,0.13),(0.112,0.19),(0.088,0.245),(0.072,0.31),(0.062,0.40),(0.058,0.47),(0.050,0.52),(0.030,0.548),(0.0,0.56)]
+_out = _half + [(-x, y) for (x, y) in [(0.030,0.548),(0.050,0.52),(0.058,0.47),(0.062,0.40),(0.072,0.31),(0.088,0.245),(0.112,0.19),(0.126,0.13),(0.118,0.07),(0.085,0.018),(0.035,0.0)]]
+_eye = cyl(0.040, 0.1, segs=24, z0=-0.05) | scale(0.85, 1.15, 1.0)
+_eyes = union([_eye | move(0.114, 0.150, 0), _eye | move(-0.114, 0.150, 0)])
+plate = extrude2d(_out, 0.0, 0.005) | cut(_eyes) | mat("steel", color=steel_c, metallic=1.0, roughness=0.32)
+# gilt rim all round the outline
+_pts = [(x, y, 0.0055) for (x, y) in _out] + [(0.035, 0.0, 0.0055)]
+rim = tube(_pts, r=0.0046) | cut(_eyes) | mat("gold", color=gold_c, metallic=1.0, roughness=0.28)
+# eye flanges: raised gilt lids over each eye opening
+def _lid(s) = arc_tube(center=(0,0,0), rx=0.040, rz=0.050, start=-95, end=95, r=0.0062) | rot(-90, 0, 0) | rot(0, 0, 0 if s < 0 else 180) | move(s*0.104, 0.150, 0.008)
+lid_r = _lid(1) | mat("gold", color=gold_c, metallic=1.0, roughness=0.28)
+lid_l = _lid(-1) | mat("gold", color=gold_c, metallic=1.0, roughness=0.28)
+# raised medial ridge and four flutes
+ridge = tube([(0,0.015,0.004),(0,0.09,0.012),(0,0.22,0.017),(0,0.40,0.014),(0,0.52,0.010),(0,0.552,0.004)], r=0.0075) | mat("gold", color=gold_c, metallic=1.0, roughness=0.25)
+_flute = [(0.030,0.20,0.0045),(0.034,0.30,0.008),(0.030,0.42,0.008),(0.020,0.50,0.0045)]
+flute_a = tube(_flute, r=0.0042) | mat("steel", color=steel_c, metallic=1.0, roughness=0.25)
+flute_b = tube([(-x,y,z) for (x,y,z) in _flute], r=0.0042) | mat("steel", color=steel_c, metallic=1.0, roughness=0.25)
+# central sun medallion with a domed boss
+med = revolve([(0,0.004),(0.050,0.004),(0.050,0.0095),(0.044,0.0125),(0.040,0.0095),(0.031,0.0095),(0.028,0.016),(0.021,0.022),(0.012,0.028),(0.004,0.031),(0,0.0315)], segs=36) | move(0,0.085,0) | mat("gold", color=gold_c, metallic=1.0, roughness=0.22)
+_bead = sphere(0.0055, segs=8, rings=4)
+_pr_beads = _bead
+_at_beads = [(0.0375*cos(2*pi*i/20), 0.085 + 0.0375*sin(2*pi*i/20), 0.0115) for i in range(20)]
+beads = union([_pr_beads | move(x, y, z) for (x, y, z) in _at_beads]) | mat("gold", color=gold_c, metallic=1.0, roughness=0.3)
+_petal = sphere(0.009, segs=16, rings=10) | scale(0.55, 1.5, 0.45)
+petals = union([_petal | rot(0,0,i*30) | move(0.064*sin(-i*pi/6), 0.085 + 0.064*cos(i*pi/6), 0.006) for i in range(12) if i % 6 != 0]) | mat("gold", color=gold_c, metallic=1.0, roughness=0.3)
+# rivets down both edges
+_rv = [(x*0.86, y, 0.006) for (x,y) in [(0.094,0.045),(0.085,0.25),(0.071,0.31),(0.064,0.36),(0.061,0.41),(0.058,0.46),(0.051,0.505)]]
+_pr_rivets = sphere(0.0050, segs=8, rings=4)
+_at_rivets = _rv + [(-x,y,z) for (x,y,z) in _rv]
+rivets = union([_pr_rivets | move(x, y, z) for (x, y, z) in _at_rivets]) | mat("gold", color=gold_c, metallic=1.0, roughness=0.3)
+# cartouche plate lower on the nose, and a nose guard lip
+cart = extrude2d(fillet2d([(-0.024,0.33,0.012),(0.024,0.33,0.012),(0.020,0.40,0.012),(0,0.43,0.006),(-0.020,0.40,0.012)], segs=6), 0.008, 0.0125) | mat("lacquer", color=(0.05,0.11,0.30), metallic=0.3, roughness=0.3)
+cart_rim = tube([(-0.022,0.332,0.013),(0.022,0.332,0.013),(0.018,0.398,0.013),(0,0.427,0.013),(-0.018,0.398,0.013),(-0.022,0.332,0.013)], r=0.0032) | mat("gold", color=gold_c, metallic=1.0, roughness=0.25)

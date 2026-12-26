@@ -1,0 +1,8 @@
+# phalera / medallion, axis +Z, radius 50 mm
+gold = revolve([(0,0),(0.050,0),(0.050,0.006),(0.045,0.0095),(0.040,0.006),(0.033,0.006),(0.030,0.0105),(0.026,0.007),(0.018,0.008),(0.014,0.015),(0.007,0.019),(0,0.020)], segs=28) | mat("metal", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.24)
+_pt = sphere(0.0062, segs=8, rings=4) | scale(0.62, 1.5, 0.55)
+petals = union([_pt | rot(0,0,i*45) | move(-0.0215*sin(i*pi/4), 0.0215*cos(i*pi/4), 0.0075) for i in range(8)]) | mat("metal", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.32)
+_pr_beads = sphere(0.0034, segs=6, rings=4)
+_at_beads = [(0.0365*cos(2*pi*i/18), 0.0365*sin(2*pi*i/18), 0.0068) for i in range(18)]
+beads = union([_pr_beads | move(x, y, z) for (x, y, z) in _at_beads]) | mat("metal", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.3)
+gem = sphere(0.0085, segs=12, rings=6) | scale(1,1,0.6) | move(0,0,0.0195) | mat("gem", color=(0.55,0.03,0.05), metallic=0.2, roughness=0.08)

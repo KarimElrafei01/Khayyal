@@ -6,6 +6,7 @@ import { HALF } from './route.js';
 const { sin, cos, atan2, hypot, min, max, abs, floor, PI, random } = Math, TAU = PI * 2;
 const sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const SPEED = .55, PAVE = 6.82;
+const CAR_R = 4.3, HOLD = 150;   // round a car with its streamers; the longest a leaving wedding waits to be looked away from
 
 function skirtMaterial(kind) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
@@ -73,6 +74,16 @@ export async function makeShow(ctx, { folk, kit, decor, fx, convoy, closure }) {
     props.add(batch);
     for (const s of skirts) props.add(s.mesh);
     spawned = true;
+  }
+  // everything the first wedding needs, made a piece per frame: bodies' bones, the party, their clothes (the seated bride's too)
+  async function prepare(pause) {
+    if (spawned) return;
+    const half = () => .5;
+    for (const g of [...guestList(half, false), guestList(half, true)[0]]) { await folk.prebake(g.body, g.kid, pause); await pause(); }
+    if (spawned) return;
+    spawnAll(); await pause();
+    for (const m of brides) await folk.make(m.p.body, [...m.p.worn].filter(g => g !== 'veil' && g !== 'bride').concat('bridesit').sort(), false, pause);
+    while (await folk.dressNext(pause));
   }
   function paint(g, hex, rough) {
     const n = g.attributes.position.count, c = new THREE.Color(hex), C = new Float32Array(n * 3), A = new Float32Array(n * 3);
@@ -162,9 +173,14 @@ export async function makeShow(ctx, { folk, kit, decor, fx, convoy, closure }) {
     }
     // the cars wait for the road to empty, then drive on (or back away from the tent)
     const dir = r.end === 'tent' ? -1 : 1, go = left === 0 || st.t > 9;
-    let cars = 0; convoy.list.forEach(c => { if (c.gone) return; const q = r.local(c.x, c.z); if (!seen(c.x, c.z) && st.t > .4 || go && (q.a > r.hi + 8 || q.a < r.lo - 8) || st.t > 40) { c.gone = true; return; } cars++; const v = go ? 3 : 0; convoy.place(c, c.x + sin(r.yaw) * dir * v * dt, c.z + cos(r.yaw) * dir * v * dt, r.yaw, v * dir, dt); });
-    r.w(0, r.end === 'tent' ? r.a1 + 9 : r.a1, O);
-    return left === 0 && cars === 0 && (st.t > 25 || !seen(O.x, O.z));
+    // (a car still in the picture stops at the end of the street and waits there to be out of it)
+    let cars = 0; convoy.list.forEach((c, i) => { if (c.gone) return; const q = r.local(c.x, c.z); if (!seen(c.x, c.z, CAR_R, .8) && st.t > .4 || st.t > HOLD) { c.gone = true; return; } cars++;
+      // each has its own place to wait at (the one leading furthest on), and none of them drives into him
+      const stop = dir > 0 ? r.hi + 8 - i * 6.6 : r.lo - 8 + (convoy.list.length - 1 - i) * 6.6, him = r.local(ctx.st.x, ctx.st.z), ahead = (him.a - q.a) * dir;
+      const lead = convoy.list[i - dir], room = !lead || lead.gone || (r.local(lead.x, lead.z).a - q.a) * dir > 6.4;   // and a car's length behind the one in front
+      const v = go && room && (stop - q.a) * dir > 0 && !(abs(him.l - q.l) < 1.8 && ahead > 0 && ahead < 5) ? 3 : 0; convoy.place(c, c.x + sin(r.yaw) * dir * v * dt, c.z + cos(r.yaw) * dir * v * dt, r.yaw, v * dir, dt); });
+    // the tent, arches and barriers go only when none of them is in the picture
+    return left === 0 && cars === 0 && (st.t > HOLD || st.t > 3 && !decor.W.marks.some(k => seen(k.x, k.z, k.r, k.y)));
   }
   function stop() {
     st.phase = 'off'; folk.group.visible = false; props.visible = false; convoy.list.forEach(c => c.car.visible = false); decor.clear(); convoy.clear(); fx.reset(); closure.open(); undyn();
@@ -191,7 +207,7 @@ export async function makeShow(ctx, { folk, kit, decor, fx, convoy, closure }) {
     st.t += dt; st.clock += dt;
     if (st.phase === 'leave') return leaving(dt);
     const r = st.r;
-    if (st.phase === 'gather') { if (closure.clear() && (!ask || ask())) appear(); else if (st.t > 90) { st.phase = 'failed'; } return; }
+    if (st.phase === 'gather') { if (!st.warming && closure.clear() && (!ask || ask())) appear(); else if (st.t > 90) { st.phase = 'failed'; } return; }
     if (st.phase === 'failed') return;
     if (st.phase === 'march' && !st.hold && !st.circle) { st.s = min(r.a1, st.s + SPEED * dt); if (st.s >= r.a1) { st.phase = 'arrive'; st.t = 0; } }
     const family = cast.filter(m => m.role === 'family' || m.role === 'girl' || m.role === 'bride' && m.p.vis || m.role === 'groom');
@@ -263,6 +279,7 @@ export async function makeShow(ctx, { folk, kit, decor, fx, convoy, closure }) {
   function draw(dt, night, cam) {
     if (st.phase === 'off' || st.phase === 'gather' || st.phase === 'failed') return;
     if (st.phase === 'leave') for (const c of convoy.list) if (c.bike) { const m = cast.find(q => q.role === 'rider'); m.p.vis = !c.gone; m.x = c.x - sin(c.yaw) * .18; m.z = c.z - cos(c.yaw) * .18; }
+    cam?.updateMatrixWorld();   // cull with this frame's camera, not the last one drawn
     folk.update(dt, st.clock, cam);
     // everybody keeps the beat: clips run from one clock (those hurrying to their places keep their own)
     for (const m of cast) { const p = m.p; p.x = m.x; p.y = m.y; p.z = m.z; p.yaw = m.yaw; if (p.rate <= 1.01) folk.sync(p, st.clock + (m.phase || 0) * 2); }
@@ -286,7 +303,7 @@ export async function makeShow(ctx, { folk, kit, decor, fx, convoy, closure }) {
       else if (it.place === 'basket') { folk.joint(m.p, 'wrist.L', V, 'finger3-1.L', .8); o.matrix.compose(V, q2.setFromAxisAngle(UP, m.yaw), SC.set(.9, .9, .9)); }
       for (const [id, part] of it.ids) batch.setMatrixAt(id, L2.multiplyMatrices(o.matrix, part));
     }
-    if (cam) { folk.tidy(cam); VF.setFromProjectionMatrix(L2.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const c of convoy.list) c.car.visible = !c.gone && VF.intersectsSphere(BALL.set(V.set(c.x, .8, c.z), 3.6)); }
+    if (cam) { folk.tidy(cam); VF.setFromProjectionMatrix(L2.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const c of convoy.list) c.car.visible = !c.gone && VF.intersectsSphere(BALL.set(V.set(c.x, .8, c.z), CAR_R)); }
     // the tannoura: fuller the longer he turns; at the party the upper skirt goes up over his head
     const tn = by('tanoura')[0], run = st.circle ? 1 : sm(0, 3, st.t), phase = st.clock * 3.2, lift = st.phase === 'party' ? sm(5, 8, st.t % 22) * sm(17, 14, st.t % 22) : 0;
     const flare = (tn.moving ? .25 : .9 + .1 * sin(st.clock * .8)) * (st.phase === 'march' ? max(.25, run) : run * .75 + .25), waist = 1.04 * tn.p.sh;
@@ -304,5 +321,5 @@ export async function makeShow(ctx, { folk, kit, decor, fx, convoy, closure }) {
     const r = st.r; if (!st.guard) st.guard = [0, 1, 2, 3].map(() => ({ x: 1e5, z: 1e5, r: .9, y: 0, vx: 0, vz: 0 }));
     [[-1.7, -30], [1.7, -30], [-1.7, 13], [1.7, 13]].forEach(([l, a], i) => r.w(l, min(r.hi - .9, max(r.lo + .9, st.s + a)), st.guard[i])); closure.guard(st.guard);
   }
-  return { st, cast, items, start, stop, leave, update, draw, solids, appear, setBride, props, skirts };
+  return { st, cast, items, prepare, start, stop, leave, update, draw, solids, appear, setBride, props, skirts };
 }

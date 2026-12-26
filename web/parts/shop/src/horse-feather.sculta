@@ -1,0 +1,8 @@
+# one ostrich plume: a curved tapering rachis and a drooping vane (the barbs are cut out of it by a texture in the game).
+# Grows along +Z from the origin, curls toward +Y
+def _z(t) = 0.34*t + 0.04*t
+def _y(t) = 0.13*t*t*t
+rachis = tube([(0, _y(i/10), _z(i/10)*0.92) for i in range(11)], r=0.0032) | mat("quill", color=(0.90,0.84,0.66), metallic=0.0, roughness=0.6)
+def _w(t) = 0.030 + 0.060*sin(pi*(0.06 + 0.86*t))
+def _row(t) = [(x*_w(t), _y(t) + 0.0034 - 0.020*x*x, _z(t) - 0.030*x*x) for x in [-1.0,-0.66,-0.33,0.0,0.33,0.66,1.0]]
+vane = sheet([_row(0.10 + 0.90*i/14) for i in range(15)], t=0.0008) | mat("plume", color=(0.93,0.91,0.86), metallic=0.0, roughness=0.85)

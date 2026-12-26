@@ -1,0 +1,15 @@
+# What stands beside the gun: an open ammunition chest with blank powder charges, a sponge bucket and the rammer. Ground at z = 0.
+_chest = box(0.78,0.42,0.30,z0=0.06) | shell(0.025, open_top=true)
+chest = _chest | mat("paint_wood", color=(0.045,0.075,0.04), metallic=0.1, roughness=0.55) | group("props/chest")
+lid = box(0.78,0.03,0.42,at=(0,0.30,0.54), rot=(-18,0,0)) | bevel(all,0.008) | mat("paint_wood", color=(0.045,0.075,0.04), metallic=0.1, roughness=0.55) | group("props/lid")
+irons = [box(0.04,0.435,0.315,at=(x,0,0.21)) for x in [-0.30,0.30]] | cut(box(0.8,0.39,0.4,at=(0,0,0.29))) | mat("iron", color=(0.06,0.055,0.05), metallic=0.75, roughness=0.6) | group("props/irons")
+feet = [box(0.08,0.40,0.07,at=(x,0,0.035)) for x in [-0.28,0.28]] | mat("wood_wheel", color=(0.17,0.085,0.038), roughness=0.62) | group("props/feet")
+_bag = revolve([(0,0),(0.052,0),(0.062,0.02),(0.062,0.20),(0.05,0.235),(0.016,0.25),(0.028,0.285),(0,0.285)], segs=24)
+charges = [_bag | move(-0.26+0.13*i, -0.09+0.18*j, 0.09) for i in range(5) for j in range(2)] | mat("canvas", color=(0.62,0.52,0.36), roughness=0.95) | group("props/charges")
+ties = [torus(0.02,0.006,segs=16,rings=8) | move(-0.26+0.13*i, -0.09+0.18*j, 0.345) for i in range(5) for j in range(2)] | mat("cord", color=(0.45,0.06,0.04), roughness=0.9) | group("props/ties")
+bucket = revolve([(0,0),(0.13,0),(0.165,0.30),(0.150,0.30),(0.118,0.02),(0,0.02)], segs=32) | move(0.78,0,0) | mat("wood_wheel", color=(0.17,0.085,0.038), roughness=0.62) | group("props/bucket")
+hoops = [torus(r,0.009,segs=40,rings=8) | move(0.78,0,z) for (r,z) in [(0.139,0.06),(0.160,0.25)]] + [arc_tube(center=(0.78,0,0.30), rx=0.155, rz=0.14, start=0, end=180, r=0.008)] | mat("iron", color=(0.06,0.055,0.05), metallic=0.75, roughness=0.6) | group("props/hoops")
+# rammer and sponge, leaning on the chest
+rammer = tube([(-0.55,-0.12,0.04),(-0.43,0.20,1.55)], r=0.020) | mat("wood_wheel", color=(0.17,0.085,0.038), roughness=0.62) | group("props/rammer")
+sponge = tube([(-0.55,-0.12,0.04),(-0.53,-0.066,0.29)], r=0.052) | mat("wool", color=(0.20,0.17,0.13), roughness=1.0) | group("props/sponge")
+rhead = tube([(-0.434,0.19,1.51),(-0.42,0.227,1.68)], r=0.045) | mat("wood_wheel", color=(0.17,0.085,0.038), roughness=0.62) | group("props/rhead")

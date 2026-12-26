@@ -1,0 +1,5 @@
+# The gas man's spanner. Origin = hand, jaw up +Z, flat face to -Y.
+handle = extrude2d(fillet2d([(-0.015,-0.07,0.014),(0.015,-0.07,0.014),(0.012,0.17,0.004),(-0.012,0.17,0.004)],segs=6), -0.008, 0.008, plane="xz") | bevel(sharp,0.0035,segs=2) | cut(cyl(0.007,0.05,axis=y,at=(0,0,-0.052))) | mat("steel_tool", color=(0.42,0.44,0.47), metallic=0.95, roughness=0.28) | group("w/handle")
+groove = extrude2d(rect2d(0.009,0.14,at=(0,0.085),r=0.0044), -0.0092, -0.007, plane="xz") | mat("steel_dark", color=(0.16,0.17,0.19), metallic=0.9, roughness=0.45) | group("w/groove")
+jaw = cyl(0.044,0.020,segs=48,axis=y,at=(0,0,0.198)) | cut(box(0.036,0.05,0.07,at=(0.008,0,0.238),rot=(0,18,0))) | bevel(sharp,0.003,segs=2) | mat("steel_tool", color=(0.42,0.44,0.47), metallic=0.95, roughness=0.28) | group("w/jaw")
+tape = [torus(0.0155,0.003,segs=24,rings=6) | scale(1.08,0.72,1) | move(0,0,-0.030+0.0065*i) for i in range(10)] | mat("tape_red", color=(0.55,0.03,0.02), roughness=0.6) | group("w/tape")

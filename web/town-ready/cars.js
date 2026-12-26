@@ -368,7 +368,11 @@ export async function makeCars(scene, opts = {}) {
     if (d2 < 60 * 60) for (let k = 0; k < m.plates.length; k++) { const p = m.plates[k]; _e.set(0, p.ry, 0, 'YXZ'); _q.setFromEuler(_e); _loc.compose(_p.set(p.x, p.y, p.z), _q, _s.set(p.w, p.h, 1)); _loc.premultiply(_base); plates.instanceMatrix.array.set(_loc.elements, pc * 16); plates.geometry.attributes.pIdx.array[pc++] = v.plate[k % 2]; }
     _e.set(v.tilt || 0, v.yaw, 0, 'YXZ'); _q.setFromEuler(_e); _loc.compose(_p.set(v.x, (v.y || 0) + .03, v.z), _q, _s.set(m.hx * 2.5, 1, m.hz * 2.2)); blobs.instanceMatrix.array.set(_loc.elements, bc++ * 16);
   }
+  // (an empty instanced mesh still costs a full set-up in the main and shadow passes: hidden, except in the first frames,
+  // so that textures and shaders are made while the game loads and not when a new kind of car first comes by)
+  let drawn = 0; plates.onBeforeRender = () => drawn++;
   function pack() {
+    const warm = drawn < 3; two?.warm(warm);
     ex = hp.x; ez = hp.z; if (cam) { pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frustum.setFromProjectionMatrix(pm); ex = cam.matrixWorld.elements[12]; ey = cam.matrixWorld.elements[13]; ez = cam.matrixWorld.elements[14]; }
     for (const mm of meshes) { for (const lv of mm.levels) lv.n = 0; mm.wn = 0; mm.wnF = 0; }
     FULL = Math.min(MAXFULL, self.full || 8); pc = 0; bc = 0; vis = 0; nl = 0; best.fill(1e12);
@@ -380,11 +384,12 @@ export async function makeCars(scene, opts = {}) {
     full2 = Math.min(best[FULL - 1], FAR2T);
     for (let i = 0; i < nl; i++) put(list[i], ld[i] < 0 ? -ld[i] - 1 : ld[i], ld[i] >= 0);
     for (const mm of meshes) {
-      for (const lv of mm.levels) for (const k of lv.parts) { const im = lv[k], at = im.geometry.attributes, n = lv.n; im.count = n; if (!n) continue; sendN(im.instanceMatrix, n); if (im.instanceColor) { sendN(im.instanceColor, n); sendN(at.aVar, n); } if (at.aState) sendN(at.aState, n); if (at.aTint) { sendN(at.aTint, n); sendN(at.aVar, n); } if (at.aOpen) sendN(at.aOpen, n); }
-      mm.wheels.count = mm.wn; sendN(mm.wheels.instanceMatrix, mm.wn); if (mm.wheelsFar) { mm.wheelsFar.count = mm.wnF; sendN(mm.wheelsFar.instanceMatrix, mm.wnF); }
+      for (const lv of mm.levels) for (const k of lv.parts) { const im = lv[k], at = im.geometry.attributes, n = lv.n; im.count = n; im.visible = n > 0 || warm; if (!n) continue; sendN(im.instanceMatrix, n); if (im.instanceColor) { sendN(im.instanceColor, n); sendN(at.aVar, n); } if (at.aState) sendN(at.aState, n); if (at.aTint) { sendN(at.aTint, n); sendN(at.aVar, n); } if (at.aOpen) sendN(at.aOpen, n); }
+      mm.wheels.count = mm.wn; mm.wheels.visible = mm.wn > 0 || warm; sendN(mm.wheels.instanceMatrix, mm.wn); if (mm.wheelsFar) { mm.wheelsFar.count = mm.wnF; mm.wheelsFar.visible = mm.wnF > 0 || warm; sendN(mm.wheelsFar.instanceMatrix, mm.wnF); }
     }
     two?.flush();
     plates.count = pc; sendN(plates.instanceMatrix, pc); sendN(plates.geometry.attributes.pIdx, pc); blobs.count = bc; sendN(blobs.instanceMatrix, bc);
+    plates.visible = pc > 0 || warm; blobs.visible = bc > 0 || warm;
     stats.visible = vis;
   }
   // inside the hill the sun and the sky are taken off every vehicle (each material keeps the program key it had, plus '|tunnel')

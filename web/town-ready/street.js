@@ -287,7 +287,7 @@ export async function makeStreet(group_, opts = {}) {
     for (const [bx0, bx1] of [[x0 + 3, cx - 1.8], [cx + 1.8, x1 - 3]]) for (const [bz0, bz1] of [[SQUARE.z0 + 3, cz - 1.5], [cz + 1.5, SQUARE.z1 - 3]]) {
       const inX = bx0 < cx ? 1 : -1, w = bx1 - bx0 - hole, d = bz1 - bz0, mx = inX > 0 ? bx0 + w / 2 : bx1 - w / 2, mz = (bz0 + bz1) / 2;
       put(mx, KB, mz, 0, (M, r) => I.bed(M, r, w, d, false), { far: (M, r) => I.bed(M, r, w, d, true) }); colliders.push({ x0: mx - w / 2, x1: mx + w / 2, y0: KB, y1: KB + .2, z0: mz - d / 2, z1: mz + d / 2 }); take([mx - w / 2, mx + w / 2, mz - d / 2, mz + d / 2]);
-      tree(mx - inX * (w / 2 - 2.2), mz, true, KB + .1, false, 1.1); tree(mx + inX * (w / 2 - (cx === 41 && inX > 0 ? 11 : 3)), mz + (r() - .5), false, KB + .1, false, .95); /* the beds west of the monument keep their ficus well back, so it shows from the west */ if (w > 12 && !(cx === 41 && inX > 0)) tree(mx + (r() - .5) * 3, mz + (r() - .5) * 2, r() < .6, KB + .1, false); }
+      tree(mx - inX * (w / 2 - 2.2), mz, true, KB + .1, false, 1.1); tree(cx === 41 && inX > 0 ? 37.6 : mx + inX * (w / 2 - 3), mz + (r() - .5), false, KB + .1, false, .95); /* by the ahwa they stand at its far end, clear of its sign */ /* the beds west of the monument keep their ficus well back, so it shows from the west */ if (w > 12 && !(cx === 41 && inX > 0)) tree(mx + (r() - .5) * 3, mz + (r() - .5) * 2, r() < .6, KB + .1, false); }
   };
   { const cz = -98.75, fx = -34.25, mx = 41;
     beds(SQUARE.x0, -9.5, fx, cz, 3.4); beds(9.5, SQUARE.x1, mx, cz, 3.4);
@@ -396,6 +396,9 @@ export async function makeStreet(group_, opts = {}) {
     const out = v => !(v.x > A.x0 && v.x < A.x1 && v.z > A.z0 && v.z < A.z1) || tree(v), mid = b => out({ x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 }), sift = (a, keep) => { let n = 0; for (const v of a) if (keep(v)) a[n++] = v; a.length = n; };
     for (const c of chunks) for (const k of ['items', 'fars']) sift(c[k], out); sift(colliders, mid); sift(seats, out); sift(spots, out); sift(lampPositions, out); }
 
+  // ---------- the hero shop on the square (mods/shop.js): its ground is cleared of the two east beds and their trees
+  { const A = { x0: 46, x1: 70, z0: -108, z1: -92 }, out = v => !(v.x > A.x0 && v.x < A.x1 && v.z > A.z0 && v.z < A.z1), mid = b => out({ x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 }), sift = (a, keep) => { if (!a) return; let n = 0; for (const v of a) if (keep(v)) a[n++] = v; a.length = n; };
+    for (const c of chunks) for (const k of ['items', 'fars', 'fic', 'pal']) sift(c[k], out); sift(colliders, mid); sift(seats, out); sift(spots, out); sift(lampPositions, out); }
   // ---------- the flyover and the tunnel: parts of their own too; a missing or broken file never stops the city
   const big = (await Promise.all([extraOwn('./flyover.js', 'makeFlyover'), extraOwn('./tunnel.js', 'makeTunnel')])).filter(Boolean);
   const nc = await extraOwn('./newcairo.js', 'makeNewCairo'); if (nc) { big.push(nc); for (const v of nc.seats || []) seats.push({ zone: zoneAt(v.x, v.z), ...v }); for (const v of nc.spots || []) spots.push({ zone: zoneAt(v.x, v.z), ...v }); }

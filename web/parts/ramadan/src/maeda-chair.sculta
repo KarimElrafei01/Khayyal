@@ -1,0 +1,22 @@
+# the white plastic chair of every Egyptian street; faces +y, seat at 0.45
+_m = 0
+_seat = extrude2d(fillet2d([(-0.215,-0.20,0.05),(0.215,-0.20,0.05),(0.235,0.22,0.07),(-0.235,0.22,0.07)], segs=5), 0.428, 0.458)
+_sl = [box(0.022, 0.25, 0.1, at=(-0.12 + i*0.06, 0.02, 0.443)) for i in range(5)]
+seat = _seat | cut(_sl) | mat("plastic", color=(0.86,0.85,0.82), roughness=0.34)
+skirt = box(0.43, 0.40, 0.045, at=(0, 0.005, 0.408)) | cut(box(0.39, 0.36, 0.1, at=(0, 0.005, 0.408))) | mat("plastic", color=(0.86,0.85,0.82), roughness=0.34)
+def _leg(x, y, dx, dy) = loft([(0.0, [(x+dx-0.016, y+dy-0.016),(x+dx+0.016, y+dy-0.016),(x+dx+0.016, y+dy+0.016),(x+dx-0.016, y+dy+0.016)]), (0.43, [(x-0.03, y-0.025),(x+0.03, y-0.025),(x+0.03, y+0.025),(x-0.03, y+0.025)])]) | mat("plastic", color=(0.86,0.85,0.82), roughness=0.34)
+g0 = _leg(-0.19, -0.175, -0.035, -0.055)
+g1 = _leg(0.19, -0.175, 0.035, -0.055)
+g2 = _leg(-0.20, 0.185, -0.035, 0.04)
+g3 = _leg(0.20, 0.185, 0.035, 0.04)
+def _post(s) = tube([(s*0.19,-0.19,0.43),(s*0.20,-0.235,0.62),(s*0.19,-0.262,0.80),(s*0.14,-0.275,0.86)], r=0.022) | mat("plastic", color=(0.86,0.85,0.82), roughness=0.34)
+q0 = _post(-1)
+q1 = _post(1)
+top = tube([(-0.145,-0.275,0.858),(-0.07,-0.288,0.882),(0,-0.292,0.888),(0.07,-0.288,0.882),(0.145,-0.275,0.858)], r=0.028) | mat("plastic", color=(0.86,0.85,0.82), roughness=0.34)
+# the moulded back: one curved panel with slots, leaning with the posts
+_bk = extrude2d(fillet2d([(-0.17,0.52,0.02),(0.17,0.52,0.02),(0.165,0.84,0.07),(-0.165,0.84,0.07)], segs=5), -0.007, 0.007, plane="xz")
+_hole = [box(0.026, 0.06, 0.2, at=(-0.1 + i*0.05, 0, 0.68)) for i in range(5)]
+back = _bk | cut(_hole) | deform("shear", axis=z, factor=-0.22, dir=y) | move(0, -0.215, 0) | mat("plastic", color=(0.86,0.85,0.82), roughness=0.34)
+def _arm(s) = tube([(s*0.195,-0.235,0.635),(s*0.245,-0.10,0.655),(s*0.25,0.11,0.65),(s*0.23,0.19,0.60),(s*0.215,0.185,0.44)], r=0.022) | mat("plastic", color=(0.86,0.85,0.82), roughness=0.34)
+m0 = _arm(-1)
+m1 = _arm(1)

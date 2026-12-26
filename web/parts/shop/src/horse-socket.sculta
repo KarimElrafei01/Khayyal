@@ -1,0 +1,4 @@
+# plume holder for the poll: fluted gilt tube with a collar and a disc
+foot = revolve([(0,0),(0.040,0),(0.040,0.006),(0.028,0.012),(0.016,0.022),(0.014,0.060),(0.020,0.070),(0.022,0.082),(0.016,0.082),(0,0.076)], segs=40) | mat("metal", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.25)
+flutes = union([tube([(0.0158*cos(2*pi*i/10), 0.0158*sin(2*pi*i/10), 0.022), (0.0148*cos(2*pi*i/10), 0.0148*sin(2*pi*i/10), 0.060)], r=0.0026) for i in range(10)]) | mat("metal", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.35)
+collar = torus(0.018, 0.0045, segs=40, rings=10) | move(0,0,0.066) | mat("metal", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.22)

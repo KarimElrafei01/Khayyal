@@ -9,6 +9,16 @@ import { shadeHex, tiledHip, gutter, quoins, onWall, acUnit, cableBox, dish, tan
 const Y = KERB, TAU = Math.PI * 2, GZ = NC.compound.gate.z; // -92
 const WALL = 0xd8cbb2, CAP = 0xe9e0cd, STONE = 0xb7a284, DARK = 0x2a2b2d, WOOD = 0x9a6a3e;
 
+// What makes a prop solid. Its box starts above the lawn's mask height (Y + .3, newcairo-garden.js), so the grass under it
+// stays; it still blocks him, and it is at least .5 tall so that he does not simply step up onto it.
+const solidBox = (C, x0, x1, z0, z1, h, y = Y) => C.col(x0, x1, y + .32, y + Math.max(h, .5), z0, z1);
+const post = (C, x, z, r, h, y = Y) => solidBox(C, x - r, x + r, z - r, z + r, h, y);
+// the same in house coordinates (mirrored with the house)
+const solidAt = (C, H, u0, u1, w0, w1, h, y = Y) => { const [a, b] = H.U(u0, u1); solidBox(C, ...H.F.span(a, b, w0, w1), h, y); };
+const pergolaPosts = (C, F, u0, u1, w0, w1, y, h) => { const n = Math.max(1, Math.ceil((u1 - u0 - .18) / 5.2)); for (let i = 0; i <= n; i++) for (const w of [w0 + .09, w1 - .09]) { const p = F.P(u0 + .09 + (u1 - u0 - .18) * i / n, w); post(C, p[0], p[1], .11, h, y); } }; // as pergola() sets them
+// a sun lounger of the models: 1.9 m long along yaw, as three squares so that any angle fits
+const lounger = (C, x, z, yaw, y = Y) => { for (const k of [-.6, 0, .6]) post(C, x + Math.sin(yaw) * k, z + Math.cos(yaw) * k, .36, .6, y); };
+
 // the boundary wall from a to b (axis aligned), outer face to the left-hand normal of a->b
 function boundary(C, a, b, lights) {
   const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), t = [dx / L, dz / L], n = [-t[1], t[0]], k = Math.max(1, Math.round(L / 6)), step = L / k;
@@ -76,7 +86,7 @@ function kit(cx, cz, n, seed) {
 }
 // flat paving or planting of a garden, in house coordinates
 function patch(C, H, u0, u1, w0, w1, y, kind, color) { const [a, b] = H.U(u0, u1), [x0, x1, z0, z1] = H.F.span(a, b, w0, w1); if (C.garden) { if (kind === K.paving || kind === K.setts) return C.garden.slab(x0, x1, z0, z1, y, color, kind === K.setts ? 1 : 2); C.garden.hole(x0, x1, z0, z1); } C.add((x0 + x1) / 2, (z0 + z1) / 2, G => G.rect(x0, x1, z0, z1, y, kind, color)); }
-function hedgeAt(C, H, u0, u1, w0, w1, h, flower) { const [a, b] = H.U(u0, u1), [x0, x1, z0, z1] = H.F.span(a, b, w0, w1); C.garden?.hole(x0, x1, z0, z1); C.add((x0 + x1) / 2, (z0 + z1) / 2, (G, far) => hedge(C, G, x0, x1, z0, z1, h, far, flower, h > .7)); }
+function hedgeAt(C, H, u0, u1, w0, w1, h, flower, solidTo = w1) { const [a, b] = H.U(u0, u1), [x0, x1, z0, z1] = H.F.span(a, b, w0, w1); C.garden?.hole(x0, x1, z0, z1); C.add((x0 + x1) / 2, (z0 + z1) / 2, (G, far) => hedge(C, G, x0, x1, z0, z1, h, far, flower)); solidBox(C, ...H.F.span(a, b, w0, solidTo), h); }
 function prop(C, H, name, u, w, y, yaw = 0, s = 1) { const p = H.at(u, w); C.add(p[0], p[1], (G, far) => { if (!far) G.add(C.mod[name], p[0], y, p[1], yaw, s); }); return p; }
 const faceYaw = H => Math.atan2(H.F.n[0], H.F.n[1]);
 // a garage door of boards in a shallow surround
@@ -147,6 +157,15 @@ function villaStone(C, cx, cz, n, seed) {
   const lp = prop(C, H, 'gardenlamp', .55, 8.3, Y, 0, .55); C.lamp(lp[0], Y + 1.6, lp[1]);
   const pm = prop(C, H, 'planter', 5.2, 4.9, Y); C.col(pm[0] - .5, pm[0] + .5, Y, Y + 1.5, pm[1] - .5, pm[1] + .5);
   F.col(C, -6, 6, 0, G1, -5, 3.4); F.col(C, -5.4, 3.6, G1, G2 + .6, -4.4, 4.5);
+  // the slots between the hedges and the house are narrower than he is: closed, so that he cannot be squeezed into them
+  for (const [u0, u1] of [[-6.45, -6], [6, 6.45]]) solidAt(C, H, u0, u1, -5, 3.4, .85);
+  solidAt(C, H, -6, -2.6, 3.4, 3.9, .5); solidAt(C, H, 4.7, 5.7, 5.4, 5.6, 1.0);
+  solidAt(C, H, 5.4, 5.52, 4.2, 4.32, 3.4); // the porch column
+  solidAt(C, H, -5.77, -5.33, 2.98, 3.42, .5); solidAt(C, H, 4.27, 4.93, -5.78, -5, 1.03); solidAt(C, H, -.8, 1.2, -6.08, -5, 1.15); // bin and washing rack behind
+  solidAt(C, H, -2.22, -1.88, 3.58, 3.92, .6); solidAt(C, H, -.2, .2, 3.3, 3.5, .7); // the pots by the door
+  solidAt(C, H, 4.6, 6, -1.4, -.6, .8, G1 + .06);  // table and chair on the terrace
+  for (const [u, w] of [[-4.6, 3.2], [2.6, 3.4]]) { const p = H.at(u, w); post(C, p[0], p[1], .38, 1.0, G2 + .14); } // roof planters
+  post(C, lp[0], lp[1], .14, 1.6);
 }
 
 // 2. the cube house: a long dark-framed box flung out over the glass ground floor, a timber garage, a stone blade, a pool
@@ -185,8 +204,16 @@ function villaCube(C, cx, cz, n, seed) {
   pool(C, H, -5.6, -.9, 4.3, 7.2);
   patch(C, H, -6.2, -.3, 1.6, 4.3, Y + .02, K.deck, 0xb08458);
   for (const [u0, u1, w0, w1, h, fl] of [[-7.0, -6.45, -5, 7.6, .9, 0], [6.6, 7.1, -5, 6.5, .9, 0], [-6.2, -.6, 7.6, 8.2, .45, 0xe6e0d0]]) hedgeAt(C, H, u0, u1, w0, w1, h, fl);
-  prop(C, H, 'lounger', -3.6, 3.0, Y + .02, faceYaw(H));
+  prop(C, H, 'lounger', -3.6, 2.1, Y + .02, faceYaw(H) + Math.PI / 2); solidAt(C, H, -4.56, -2.64, 1.6, 2.46, .6); // along the wall, leaving the deck open
   const lp = prop(C, H, 'gardenlamp', 1.95, 8.3, Y, 0, .55); C.lamp(lp[0], Y + 1.6, lp[1]);
+  post(C, lp[0], lp[1], .14, 1.6);
+  for (const [u0, u1, w1] of [[-6.45, -6.2, 1.6], [6.2, 6.6, 3.6]]) solidAt(C, H, u0, u1, -5, w1, .9);
+  solidAt(C, H, -5.6, -.9, 7.2, 7.6, .45); solidAt(C, H, -6.45, -5.6, 4.3, 7.6, .45); // behind the pool, and the sliver beside it (narrower than he is)
+  solidAt(C, H, -6.3, -6.16, 3.85, 3.99, 3.2); // the slim post
+  solidAt(C, H, -.6, 1.4, -6.08, -5, 1.15); // washing rack
+  solidAt(C, H, 6.2, 6.9, 2.15, 2.85, 1.03); // bin
+  solidAt(C, H, 1.75, 2.15, 3.75, 4.15, .7); solidAt(C, H, -.41, -.09, 1.84, 2.16, .55); // pots
+  { const t = H.at(5.3, 1); lounger(C, t[0], t[1], faceYaw(H), G1 + .05); }
   F.col(C, -6.2, 6.2, 0, G1, -5, 1.6); F.col(C, ...(H.m > 0 ? [1.8, 6.2] : [-6.2, -1.8]), 0, G1, -5, 3.6); F.col(C, ...(H.m > 0 ? [-6.4, 4.4] : [-4.4, 6.4]), G1, G2 + .4, -4.6, 4.2);
 }
 
@@ -238,9 +265,15 @@ function villaTile(C, cx, cz, n, seed) {
   });
   patch(C, H, 2.4, 6.2, 3.2, 9.8, Y + .014, K.setts, 0x9a8468);
   patch(C, H, .1, 1.7, 3.7, 9.6, Y + .018, K.paving, 0xc9a982);
-  for (const [u0, u1, w0, w1, h, fl] of [[-7.0, -6.45, -5, 6.5, 1.0, 0], [6.6, 7.1, -5, 4, .9, 0], [-6, -.6, 3.0, 3.7, .55, 0xc93a82], [-6, -.6, 7.0, 7.6, .45, 0xe0a02e]]) hedgeAt(C, H, u0, u1, w0, w1, h, fl);
+  for (const [u0, u1, w0, w1, h, fl, to] of [[-7.0, -6.45, -5, 6.5, 1.0, 0], [6.6, 7.1, -5, 4, .9, 0, 3.6], [-6, -.6, 3.0, 3.7, .55, 0xc93a82], [-6, -.6, 7.0, 7.6, .45, 0xe0a02e]]) hedgeAt(C, H, u0, u1, w0, w1, h, fl, to);
   for (const u of [-.4, 2.0]) { const p = prop(C, H, 'planter', u, 4.3, Y, 0, .8); C.col(p[0] - .4, p[0] + .4, Y, Y + 1.2, p[1] - .4, p[1] + .4); }
-  const lp = prop(C, H, 'gardenlamp', -.4, 8.3, Y, 0, .55); C.lamp(lp[0], Y + 1.6, lp[1]);
+  const lp = prop(C, H, 'gardenlamp', -.4, 8.3, Y, 0, .55); C.lamp(lp[0], Y + 1.6, lp[1]); post(C, lp[0], lp[1], .14, 1.6);
+  solidAt(C, H, -6.45, -6.2, -5, 2.6, 1.0); solidAt(C, H, 6.2, 6.6, -5, 3.2, .9);
+  solidAt(C, H, -6, -.6, 2.6, 3.0, .55); solidAt(C, H, -.8, 0, 3.7, 3.9, 1.0); solidAt(C, H, 1.6, 2.2, 3.7, 3.9, 1.0); // between the front hedge and the wall, and behind the planter
+  solidAt(C, H, -4.93, -4.27, -5.78, -5, 1.03); solidAt(C, H, -2.6, -.6, -6.08, -5, 1.15); // bin and washing rack
+  solidAt(C, H, -.24, .04, 3.81, 4.09, .5); // pot
+  pergolaPosts(C, F, ...U(2.6, 6), 4.4, 8.2, Y, 2.55); // the car shade's posts
+  solidAt(C, H, 3.0, 5.2, .3, 1.1, .85, G1 + .14); // table and chairs on the terrace
   F.col(C, -6.2, 6.2, 0, G1, -5, 3.2); F.col(C, ...U(-6.2, -.4), G1, G2, -5, 2.6); F.col(C, ...U(-.4, 2.2), 0, G2 + 1.3, -4, 3.7); F.col(C, ...U(2.2, 6.2), G1, G2 - .4, -5, -1.2);
   // the tiled roofs can be walked on: hip = the slope over the eaves (city.floor)
   for (const [u0, u1, w0, w1, y, rise] of [[-6.2, -.4, -5, 2.6, G2, 1.7], [-.4, 2.2, -4, 3.7, G2 + 1.3, 1.1], [2.2, 6.2, -5, -1.2, G2 - .4, 1.0]]) { const [a, b] = U(u0, u1), e = .45, k = Math.min((w1 - w0) / 2, (b - a) / 2 - .2), [x0, x1, z0, z1] = F.span(a - e, b + e, w0 - e, w1 + e), ru = k + e, rw = (w1 - w0) / 2 + e, wx = Math.abs(F.n[0]) > .5; C.col(x0, x1, y - .14, y, z0, z1, { rise, rx: wx ? rw : ru, rz: wx ? ru : rw }); }
@@ -286,9 +319,9 @@ function grounds(C) {
     G.band(lip, Y, Y + .5, K.stone, 0xcdbb9c, true, true); G.strip(lagoonPts(...L, .3), lip, Y + .5, K.paving, 0xe4dac4, true); G.strip(edge, lagoonPts(...L, .3), Y + .5, K.paving, 0x9c937f, true); G.band(inner, Y + .3, Y + .38, K.stucco, 0x1d4a63, true, false); G.band(inner, Y + .38, Y + .5, K.stucco, 0x6f8c92, true, false);
     if (!garden) G.floor(inner, Y + .38, K.water, 0x2f7f86);
     if (far) return;
-    for (const [a, rr] of [[-.5, 1], [-.2, 1], [.1, 1], [1.9, 1], [2.2, 1], [3.6, 1]]) { const p = lagoonPts(...L, 2.2)[((a / TAU * 44 + 44) | 0) % 44], yaw = Math.atan2(p[0] - L[0], p[1] - L[1]); G.add(C.mod.lounger, p[0], Y + .03, p[1], yaw); C.seats.push({ x: p[0], y: Y + .4, z: p[1], yaw: yaw + Math.PI }); }
-    for (const a of [-.35, 2.05, 3.85]) { const p = lagoonPts(...L, 2.7)[((a / TAU * 44 + 44) | 0) % 44]; G.add(C.mod.umbrella, p[0], Y, p[1]); }
-    for (let i = 2; i < 44; i += 7) { const p = lagoonPts(...L, 3.9)[i]; G.add(C.mod.gardenlamp, p[0], Y, p[1]); C.lamp(p[0], Y + 3, p[1]); }
+    for (const [a, rr] of [[-.5, 1], [-.2, 1], [.1, 1], [1.9, 1], [2.2, 1], [3.6, 1]]) { const p = lagoonPts(...L, 2.2)[((a / TAU * 44 + 44) | 0) % 44], yaw = Math.atan2(p[0] - L[0], p[1] - L[1]); G.add(C.mod.lounger, p[0], Y + .03, p[1], yaw); lounger(C, p[0], p[1], yaw); C.seats.push({ x: p[0], y: Y + .4, z: p[1], yaw: yaw + Math.PI }); }
+    for (const a of [-.35, 2.05, 3.85]) { const p = lagoonPts(...L, 2.7)[((a / TAU * 44 + 44) | 0) % 44]; G.add(C.mod.umbrella, p[0], Y, p[1]); post(C, p[0], p[1], .12, 2.2); }
+    for (let i = 2; i < 44; i += 7) { const p = lagoonPts(...L, 3.9)[i]; G.add(C.mod.gardenlamp, p[0], Y, p[1]); C.lamp(p[0], Y + 3, p[1]); post(C, p[0], p[1], .14, 2.2); }
   });
   garden?.water(inner, Y + .38, ...L);
   // colliders for the raised pool: slices across its outline
@@ -298,24 +331,33 @@ function grounds(C) {
   C.add(266, -98, (G, far) => { if (far) { F.box(G, -6, 6, Y, Y + .06, -4, 4, K.deck, 0xa87c50); pergola(G, F, -5, 5, -3, 3, Y + .06, 2.9, 0x8a5f3a); return; }
     boards(G, F, -6, 6, -4, 4, Y + .06, 0xa87c50, 7); pergola(G, F, -5, 5, -3, 3, Y + .06, 2.9, 0x8a5f3a); strings(G, F, -4.85, 4.85, [-2.3, 0, 2.3], Y + 2.93);
     for (const u of [-3, 0, 3]) { const p = F.P(u, 0); table(G, p[0], Y + .06, p[1]); for (const s of [-1, 1]) { const q = [p[0] + F.t[0] * s * .75, p[1] + F.t[1] * s * .75], yaw = Math.atan2(-F.t[0] * s, -F.t[1] * s); chair(G, q[0], Y + .06, q[1], yaw); C.seats.push({ x: q[0], y: Y + .5, z: q[1], yaw }); } } });
-  for (const u of [-3, 0, 3]) { const p = F.P(u, 0); C.col(p[0] - .4, p[0] + .4, 0, Y + .8, p[1] - .4, p[1] + .4); }
+  for (const u of [-3, 0, 3]) { const p = F.P(u, 0); C.col(p[0] - .4, p[0] + .4, 0, Y + .8, p[1] - 1.0, p[1] + 1.0); }
+  pergolaPosts(C, F, -5, 5, -3, 3, Y + .06, 2.9);
   C.spots.push({ x: 262, z: -93, yaw: Math.PI / 2, kind: 'cafe' }, { x: 270, z: -102, yaw: -1, kind: 'bench' });
   // benches round the drive, lamps, palms and trees on the lawn
-  for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * TAU, x = E[0] + Math.cos(a) * (RX + 4.3), z = E[1] + Math.sin(a) * (RZ + 4.3);
+  for (let i = 0; i < 12; i++) { const a = i ? (i + .5) / 12 * TAU : .42, x = E[0] + Math.cos(a) * (RX + 4.3), z = E[1] + Math.sin(a) * (RZ + 4.3);
     C.add(x, z, (G, far) => { if (!far) G.add(C.mod.gardenlamp, x, Y, z); }); C.lamp(x, Y + 3, z); C.col(x - .1, x + .1, 0, Y + 3, z - .1, z + .1); }
   for (const a of [.55, 2.35, 3.95, 5.5]) { const x = E[0] + Math.cos(a) * (RX - 4.4), z = E[1] + Math.sin(a) * (RZ - 4.4), yaw = Math.atan2(Math.cos(a), Math.sin(a));
     C.add(x, z, (G, far) => { if (!far) G.add(C.mod.bench, x, Y, z, yaw); }); C.col(x - .7, x + .7, 0, Y + .9, z - .7, z + .7); C.seats.push({ x, y: Y + .47, z, yaw }); C.spots.push({ x: x + Math.sin(yaw) * 1.3, z: z + Math.cos(yaw) * 1.3, yaw: yaw + Math.PI, kind: 'bench' }); }
   // gardens: stepping-stone walks from the drive to the water, beds of shrubs and flowers, bougainvillea on the walls
   const walk = (a, b, w) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .95); for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n; flag(x - w / 2, x + w / 2, z - .36, z + .36, K.paving, 0xd9cdb6, Y + .022 + (i & 1) * .002); } };
   walk([246, -128], [236, -115], 1.3); walk([214, -76], [222, -87], 1.3); walk([247, -68], [242, -83], 1.3); walk([272, -98], [285, -98], 2.2);
-  const R = rng(4242), bed = (x, z, n, s, fl) => { for (let i = 0; i < n; i++) { const px = x + (R() - .5) * s * 3, pz = z + (R() - .5) * s * 3, rr = .35 + R() * .45; garden?.bed(px, pz, rr * 1.15); C.add(px, pz, (G, far) => { if (!far && garden) mulch(G, px, pz, rr * 1.3); shrub(G, px, pz, rr, i % 3 === 0 ? fl : 0, far); }); } };
+  // no bed on the paving: a shrub that would stand on the ring drive or a stepping-stone walk moves to the lawn beside it
+  const WALKS = [[[246, -128], [236, -115], 1.3], [[214, -76], [222, -87], 1.3], [[247, -68], [242, -83], 1.3], [[272, -98], [285, -98], 2.2]];
+  const offPaving = (x, z, r) => { for (let pass = 0; pass < 3; pass++) {
+    let t = 0, best = 1e9; for (let i = 0; i < 720; i++) { const a = i / 720 * TAU, d = Math.hypot(E[0] + Math.cos(a) * RX - x, E[1] + Math.sin(a) * RZ - z); if (d < best) { best = d; t = a; } }
+    const need = 3.35 + r; if (best < need) { const nx = Math.cos(t) / RX, nz = Math.sin(t) / RZ, side = (x - E[0] - Math.cos(t) * RX) * nx + (z - E[1] - Math.sin(t) * RZ) * nz < 0 ? -1 : 1, k = side * (need + .05) / Math.hypot(nx, nz); x = E[0] + Math.cos(t) * RX + nx * k; z = E[1] + Math.sin(t) * RZ + nz * k; }
+    for (const [a, b, w] of WALKS) { const dx = b[0] - a[0], dz = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), qx = a[0] + dx * u, qz = a[1] + dz * u, d = Math.hypot(x - qx, z - qz), min = w / 2 + r;
+      if (d < min) { const ux = d > .01 ? (x - qx) / d : -dz / Math.hypot(dx, dz), uz = d > .01 ? (z - qz) / d : dx / Math.hypot(dx, dz); x = qx + ux * (min + .05); z = qz + uz * (min + .05); } } }
+    return [x, z]; };
+  const R = rng(4242), bed = (x, z, n, s, fl) => { for (let i = 0; i < n; i++) { const qx = x + (R() - .5) * s * 3, qz = z + (R() - .5) * s * 3, rr = .35 + R() * .45, [px, pz] = offPaving(qx, qz, rr); garden?.bed(px, pz, rr * 1.15); C.add(px, pz, (G, far) => { if (!far && garden) mulch(G, px, pz, rr * 1.3); shrub(G, px, pz, rr, i % 3 === 0 ? fl : 0, far); }); if (rr >= .5) solidBox(C, px - rr * .65, px + rr * .65, pz - rr * .65, pz + rr * .65, rr * .8); } };
   for (const [x, z, fl] of [[214, -86, 0xc8313f], [212, -112, 0xe0a02e], [254, -117, 0xc93a82], [255, -78, 0xc8313f], [276, -110, 0xe6e0d0], [278, -85, 0xc93a82], [224, -124, 0xc8313f], [236, -72, 0xe0a02e], [259, -88, 0xc8313f], [259, -108, 0xc93a82], [279, -90, 0xc8313f], [279, -106, 0xc8313f], [203, -98, 0xe0a02e]]) bed(x, z, 9, 1.3, fl);
   for (let x = 208; x < 296; x += 7.5) for (const z of [-41.3, -155.6]) bed(x, z, 3, .8, (x | 0) % 2 ? 0xc93a82 : 0xe6e0d0);
   for (let z = -152; z < -112; z += 6) bed(307.6, z, 3, .6, 0xc93a82); for (let z = -68; z < -44; z += 6) bed(307.6, z, 3, .6, 0xc93a82);
   for (const x of [223, 241, 259, 277]) for (const [z, fl] of [[-54, 0xc8313f], [-142, 0xe0a02e]]) { C.add(x, z, (G, far) => palm(C, G, x, z + (z > -98 ? 2.5 : -2.5), 4.2, far)); bed(x, z, 5, .9, fl); }
   const palms = [[212, -84], [214, -116], [252, -116], [253, -80], [224, -122], [240, -73], [276, -112], [278, -83], [282, -102], [301, -103], [301, -80], [303, -144], [303, -48], [223, -50], [259, -50],  [195, -116], [195, -78], [192, -154], [192, -44]];
   for (const [x, z] of palms) { garden?.bed(x, z, .7); garden?.tree(x, z); C.add(x, z, (G, far) => { if (!far && garden && x > c.x0) mulch(G, x, z, .8); palm(C, G, x, z, 5.2 + ((x * 7 + z * 3) % 5 + 5) % 5 * .5, far); }); }
-  for (const [x, z] of [[218, -76], [228, -71], [218, -122], [247, -123], [268, -84], [268, -114], [203, -90], [203, -112], [200, -60], [200, -136], [296, -46], [296, -148], [296, -79], [296, -110]]) { garden?.bed(x, z, .6); garden?.tree(x, z); C.add(x, z, (G, far) => { if (!far && garden) mulch(G, x, z, .7); roundTree(C, G, x, z, far, 1.1); }); }
+  for (const [x, z] of [[218, -76], [228.5, -72.5], [219.5, -118.5], [247, -123], [268, -84], [268, -114], [207.5, -90], [200.5, -113], [200, -60], [200, -136], [296, -46], [296, -148], [296, -79], [296, -110]]) { garden?.bed(x, z, .6); garden?.tree(x, z); C.add(x, z, (G, far) => { if (!far && garden) mulch(G, x, z, .7); roundTree(C, G, x, z, far, 1.1); }); }
   // trodden earth before the benches and under the tables
   for (const a of [.55, 2.35, 3.95, 5.5]) garden?.worn(E[0] + Math.cos(a) * (RX - 5.2), E[1] + Math.sin(a) * (RZ - 5.2), 1.3);
   garden?.worn(261.5, -98, 1.6); garden?.worn(222, -66, 1.5, .7); garden?.worn(262, -123, 1.6);
@@ -381,9 +423,11 @@ function gate(C) {
     });
     C.col(305.5, 308.9, 0, Y + 3.6, z0, z1);
     C.add(310, zc, (G, far) => hedge(C, G, 309.3, 310.1, z0 + .2, z1 - .2, .42, far, 0xc8313f));
+    solidBox(C, 308.9, 310.1, z0 + .2, z1 - .2, .5);
   }
   // the wall's returns into the recess
   boundary(C, [NC.compound.x1, -112], [305.8, -112]); boundary(C, [305.8, -72], [NC.compound.x1, -72]);
+  for (const zz of [-98.9, -85.1]) for (const x of [309.9, 310.9]) post(C, x, zz, .14, .9); // bollards
 }
 
 export function makeCompound(C) {
@@ -395,6 +439,8 @@ export function makeCompound(C) {
   // planting outside the walls
   for (const [z0, z1] of [[-156.6, -112.4], [-71.6, -40]]) for (let z = z0; z < z1 - .5; z += 6) C.add(309.8, z, (G, far) => hedge(C, G, 309.55, 310.5, z + .35, Math.min(z1, z + 5.65), .55, far, ((z / 6) | 0) % 3 === 0 ? 0xc8313f : 0));
   for (let x = c.x0 + 1; x < c.x1 - 4; x += 6) C.add(x, -157.9, (G, far) => hedge(C, G, x, x + 5.2, -158.5, -157.5, .55, far, ((x / 6) | 0) % 4 === 0 ? 0xe0a02e : 0));
+  for (const [z0, z1] of [[-156.6, -112.4], [-71.6, -40]]) for (let z = z0; z < z1 - .5; z += 6) solidBox(C, c.x1 + .2, 310.5, z + .35, Math.min(z1, z + 5.65), .55);
+  for (let x = c.x0 + 1; x < c.x1 - 4; x += 6) solidBox(C, x, x + 5.2, -158.5, c.z0 - .2, .55);
   let i = 0;
   for (const x of [214, 232, 250, 268, 286]) { VILLAS[i % 3](C, x, -50.5, [0, -1], 101 + i * 74); VILLAS[(i + 1) % 3](C, x, -145.5, [0, 1], 138 + i * 74); i++; }
   villaTile(C, 297.5, -130, [-1, 0], 977); villaCube(C, 297.5, -61, [-1, 0], 1234);

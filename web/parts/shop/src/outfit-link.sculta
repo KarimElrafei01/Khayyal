@@ -1,0 +1,2 @@
+link = torus(0.0105, 0.0046, segs=28, rings=12) | rot(90,0,0) | scale(0.82,0.8,1.2)
+  | mat("gold", color=(0.93,0.68,0.2), metallic=1, roughness=0.24) | smooth(40)

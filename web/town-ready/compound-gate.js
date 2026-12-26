@@ -36,7 +36,7 @@ export function makeGate(group, solid, A) {
     s.box(tx ? .06 : .05, y1 - y0, tz ? .06 : .05, 0x2a2b2d, x + nx * .03, (y0 + y1) / 2, z + nz * .03); };
   for (const cz of [-135, -97, -59]) for (let f = 0; f < 4; f++) for (let i = 0; i < 5; i++) if (R() < .34) { const u = -13 + 1.2 + i * 5 + 1.45, y = Y + f * 3.2; windowAt(193 + 5 - .06, cz - u, 2.7, y + (f ? .2 : .95), y + 2.6, 1, 0); }
   // a door left ajar at two villas: the dark inside and the leaf swung in
-  for (const [x, z, f] of [[232.9, -52.2, -1], [268.9, -142.0, 1]]) { l.box(1.1, 2.4, .02, 0x3a2a18, x, Y + 1.22, z + f * .09); l.box(.25, 2.35, .03, 0xffd9a0, x + .4, Y + 1.2, z + f * .1); s.box(.75, 2.45, .06, 0x7d5432, x - .25, Y + 1.24, z + f * .3, f * .55); }
+  for (const [x, z, f] of [[232.9, -52.2, -1], [268.9, -142.0, 1]]) { l.box(1.1, 2.4, .02, 0x3a2a18, x, Y + 1.22, z + f * .09); l.box(.25, 2.35, .03, 0xffd9a0, x + .4, Y + 1.2, z + f * .1); s.box(.75, 2.45, .06, 0x7d5432, x - .25, Y + 1.24, z + f * .3, f * .55); solid.add(x - .25, z + f * .3, .38, .1, Y, Y + 2.4, f * .55); }
   // ---- toys, a pram, a barbecue, bicycles standing about
   const toys = (x, z) => { const kinds = ['toyball', 'toyblocka', 'toyblockb', 'toyblockc', 'toyduck', 'toyrings', 'toyblocka']; kinds.forEach((k, i) => { const px = x + (R() - .5) * 2.0, pz = z + (R() - .5) * 1.4; set(k, px, Y, pz, R() * 6); shade(px, pz, .24, .26); });
     set('toytruck', x + .9, Y, z, 2.2); shade(x + .9, z, .34, .56, 2.2); set('toypail', x - .9, Y, z + .5, 1); shade(x - .9, z + .5, .34, .34); };
@@ -44,7 +44,7 @@ export function makeGate(group, solid, A) {
   const pram = (x, z, yaw) => { set('pram', x, Y, z, yaw); shade(x, z, .72, 1.0, yaw); solid.add(x, z, .3, .45, Y, Y + 1, yaw); };
   pram(236.5, -123.4, .6);
   set('bbq', 262.6, Y, -122.2); shade(262.6, -122.2, 1.3, .9); solid.add(262.6, -122.2, .35, .35, Y, Y + 1.1);
-  for (const [x, z, yaw, k] of [[214.6, -66, 1.4, 'bikeb'], [249, -121.6, -1.2, 'bike']]) { set(k, x, Y, z, yaw, .09); shade(x, z, .4, 1.3, yaw); }
+  for (const [x, z, yaw, k] of [[214.6, -66, 1.4, 'bikeb'], [249, -121.6, -1.2, 'bike']]) { set(k, x, Y, z, yaw, .09); shade(x, z, .4, 1.3, yaw); solid.add(x, z, .16, .8, Y, Y + 1, yaw); }
   const all = new THREE.Mesh(mergeGeometries(things), A.mat); all.name = 'compound-things'; all.castShadow = all.receiveShadow = true;
   const blob = contact(1, 1, .55), blobs = new THREE.InstancedMesh(blob.geometry, blob.material, shades.length); shades.forEach((m, i) => blobs.setMatrixAt(i, m)); blobs.name = 'compound-contact'; blobs.renderOrder = 1; blobs.computeBoundingSphere();
   group.add(all, blobs, s.mesh(mat, 'compound-doors'), l.mesh(glow, 'compound-lit', false));

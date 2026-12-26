@@ -97,8 +97,8 @@ export async function make(ctx) {
   const line = (c, X, Y, w) => { if (!path) return; c.lineJoin = c.lineCap = 'round'; for (const [s, lw] of [['#07121b', w + 3], ['#ffd34d', w]]) { c.strokeStyle = s; c.lineWidth = lw; c.beginPath(); path.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.z)) : c.moveTo(X(p.x), Y(p.z))); c.stroke(); } };
   let was = '';
   function big() {
-    const w = pane.clientWidth, h = pane.clientHeight; me.style.transform = `translate(${px(st.x).toFixed(1)}px,${py(st.z).toFixed(1)}px)`; me.lastElementChild.style.transform = `rotate(${atan2(-sin(st.yaw), cos(st.yaw)).toFixed(3)}rad)`;
-    const now = [w, h, k, cx, cz, path?.length, path?.[0].x, path?.[0].z, goal?.id, list.length, pins.size].join(); if (now === was) return; was = now; if (cv.width !== round(w * dpr) || cv.height !== round(h * dpr)) { cv.width = round(w * dpr); cv.height = round(h * dpr); k = max(k, fit()); clampView(); }
+    const w = pane.clientWidth, h = pane.clientHeight; let walked = 0; for (const { p } of pins.values()) if (p.src) { p.x = p.src.x; p.z = p.src.z; walked += p.x + p.z; } me.style.transform = `translate(${px(st.x).toFixed(1)}px,${py(st.z).toFixed(1)}px)`; me.lastElementChild.style.transform = `rotate(${atan2(-sin(st.yaw), cos(st.yaw)).toFixed(3)}rad)`;
+    const now = [w, h, k, cx, cz, path?.length, path?.[0].x, path?.[0].z, goal?.id, list.length, pins.size, walked.toFixed(1)].join(); if (now === was) return; was = now; if (cv.width !== round(w * dpr) || cv.height !== round(h * dpr)) { cv.width = round(w * dpr); cv.height = round(h * dpr); k = max(k, fit()); clampView(); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0f2433'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(B, px(X1), py(Z1), W * k, H * k); line(g, px, py, 5);
     pane.classList.toggle('near', k > fit() * 3.2); for (const { n, p } of pins.values()) n.style.transform = `translate(${px(p.x).toFixed(1)}px,${py(p.z).toFixed(1)}px)`;
   }
@@ -113,7 +113,7 @@ export async function make(ctx) {
     draw(dt) {
       if (off) return; if (open) { if (st.mode === 'out') show(false); else big(); }
       if ((t -= dt || .016) > 0) return; t = .1; if (!open && (wayT -= .1) <= 0) { wayT = 1; list = places(ctx, PLAN); }
-      if (goal) { const e = list.find(p => p.id === goal.id); if (!e) { guide(null); Q()?.say('The wedding is over', 'The guide has stopped', 2.5); } else goal = e; }
+      if (goal) { const e = list.find(p => p.id === goal.id); if (!e) { const r = goal.ramadan; guide(null); Q()?.say(r ? 'رمضان خلص' : 'The wedding is over', 'The guide has stopped', 2.5); } else goal = e; }
       if (goal) { const d = far(goal), up = goal.high ? Math.abs(st.base + st.y - goal.high) : 0, q = Q();
         if (d < 7 && up < 5) { const p = goal; guide(null); if (!q?.now) q?.say(rtl(p.ar), 'You are here: ' + p.en, 3); }
         else { path = way(st.x, st.z, goal.x, goal.z); if (q && !q.now && (!q.targetPoint || q.targetPoint === mine)) { mine ||= { x: 0, y: 0, z: 0 }; mine.x = goal.x; mine.y = goal.high ?? 2.2; mine.z = goal.z; if (q.targetPoint !== mine) q.target(mine); } } }

@@ -1,0 +1,26 @@
+# Roman cavalry chamfron: thick red-brown leather, three hinged panels, bronze studs and plate. X across, Y poll->nose, Z lift.
+bz = (0.72, 0.48, 0.24)
+_eye = cyl(0.040, 0.1, segs=24, z0=-0.05) | scale(0.9, 1.1, 1.0)
+_eyes = union([_eye | move(0.106, 0.165, 0), _eye | move(-0.106, 0.165, 0)])
+_c = [(0.045,0.0),(0.060,0.10),(0.052,0.25),(0.048,0.40),(0.050,0.50),(0.030,0.535),(-0.030,0.535),(-0.050,0.50),(-0.048,0.40),(-0.052,0.25),(-0.060,0.10),(-0.045,0.0)]
+center = extrude2d(_c, 0.0, 0.006) | mat("leather", color=(0.30,0.10,0.05), metallic=0.0, roughness=0.6)
+_s = [(0.062,0.02),(0.115,0.05),(0.135,0.14),(0.118,0.23),(0.090,0.30),(0.066,0.34),(0.058,0.26),(0.066,0.10)]
+side_r = extrude2d(_s, 0.0, 0.005) | cut(_eyes) | mat("leather", color=(0.30,0.10,0.05), metallic=0.0, roughness=0.6)
+side_l = extrude2d([(-x,y) for (x,y) in _s], 0.0, 0.005) | cut(_eyes) | mat("leather", color=(0.30,0.10,0.05), metallic=0.0, roughness=0.6)
+def _piping(p, z) = tube([(x,y,z) for (x,y) in p] + [(p[0][0], p[0][1], z)], r=0.0036)
+pipe_c = _piping(_c, 0.0062) | mat("trim", color=(0.62,0.45,0.22), metallic=0.0, roughness=0.55)
+pipe_r = _piping(_s, 0.0052) | cut(_eyes) | mat("trim", color=(0.62,0.45,0.22), metallic=0.0, roughness=0.55)
+pipe_l = _piping([(-x,y) for (x,y) in _s], 0.0052) | cut(_eyes) | mat("trim", color=(0.62,0.45,0.22), metallic=0.0, roughness=0.55)
+_stud = revolve([(0,0),(0.0085,0),(0.0085,0.0022),(0.0062,0.0035),(0.0045,0.0070),(0.0020,0.0088),(0,0.0092)], segs=16)
+_sp = [(s*0.036, 0.04 + 0.045*i, 0.0055) for i in range(11) for s in [-1,1]] + [(s*0.112, 0.07 + 0.04*i, 0.0045) for i in range(3) for s in [-1,1]] + [(s*(0.098 - 0.012*i), 0.245 + 0.026*i, 0.0045) for i in range(3) for s in [-1,1]]
+_pr_studs = _stud
+_at_studs = _sp
+studs = union([_pr_studs | move(x, y, z) for (x, y, z) in _at_studs]) | mat("bronze", color=bz, metallic=1.0, roughness=0.32)
+# forehead plate: crescent over a disc, then a tapering spine
+disc = revolve([(0,0.005),(0.038,0.005),(0.038,0.009),(0.033,0.011),(0.030,0.009),(0.022,0.009),(0.018,0.016),(0.008,0.022),(0,0.023)], segs=32) | move(0,0.085,0) | mat("bronze", color=bz, metallic=1.0, roughness=0.26)
+_cres = cyl(0.030, 0.006, segs=28, z0=0.006) | cut(cyl(0.027, 0.03, segs=28, z0=-0.005) | move(0,-0.012,0))
+crescent = _cres | move(0, 0.150, 0) | mat("bronze", color=bz, metallic=1.0, roughness=0.3)
+spine = extrude2d([(0.016,0.19),(0.022,0.21),(0.008,0.40),(0.020,0.44),(0,0.49),(-0.020,0.44),(-0.008,0.40),(-0.022,0.21),(-0.016,0.19)], 0.005, 0.009) | mat("bronze", color=bz, metallic=1.0, roughness=0.3)
+spine_rib = tube([(0,0.20,0.0095),(0,0.33,0.0105),(0,0.47,0.0095)], r=0.0035) | mat("bronze", color=bz, metallic=1.0, roughness=0.25)
+# hinge thongs between the panels
+thongs = union([box(0.020,0.008,0.004, at=(s*0.060, 0.05 + 0.065*i, 0.007)) for i in range(5) for s in [-1,1]]) | mat("thong", color=(0.16,0.08,0.04), metallic=0.0, roughness=0.8)

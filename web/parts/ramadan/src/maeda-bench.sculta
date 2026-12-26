@@ -1,0 +1,12 @@
+# plank bench module, 2.2 m, seat at 0.46
+def _seat(y) = box(2.19, 0.135, 0.036, at=(0, y, 0.442)) | bevel(all, 0.008) | mat("wood_top", color=(0.50,0.35,0.20), roughness=0.7)
+s0 = _seat(-0.072)
+s1 = _seat(0.072)
+def _leg(x, y) = tube([(x, y*1.35, 0.01), (x*0.985, y*0.75, 0.425)], r=0.024) | mat("wood_leg", color=(0.38,0.26,0.15), roughness=0.7)
+l0 = _leg(-0.92, -0.10)
+l1 = _leg(-0.92, 0.10)
+l2 = _leg(0.92, -0.10)
+l3 = _leg(0.92, 0.10)
+a0 = box(0.07, 0.26, 0.05, at=(-0.91, 0, 0.402)) | bevel(all, 0.006) | mat("wood_leg", color=(0.38,0.26,0.15), roughness=0.7)
+a1 = a0 | move(1.82, 0, 0)
+r = box(1.82, 0.035, 0.06, at=(0, 0, 0.22)) | bevel(all, 0.008) | mat("wood_leg", color=(0.38,0.26,0.15), roughness=0.7)

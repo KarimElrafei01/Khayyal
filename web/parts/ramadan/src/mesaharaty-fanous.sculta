@@ -1,0 +1,13 @@
+# A child's hand lantern of tin and coloured glass, 36 cm with its ring. Origin at the top of the carrying ring; it hangs down -Z.
+def p(r,i,z) = (r*cos(2*pi*i/6), r*sin(2*pi*i/6), z)
+def hexa(r) = [(r*cos(2*pi*i/6), r*sin(2*pi*i/6)) for i in range(6)]
+ringh = torus(0.022,0.004,segs=24,rings=8) | rot(90,0,0) | move(0,0,-0.024) | mat("tin", color=(0.62,0.50,0.28), metallic=0.85, roughness=0.32) | group("lantern/ring")
+dome = revolve([(0,-0.046),(0.010,-0.050),(0.016,-0.058),(0.012,-0.066),(0.030,-0.072),(0.052,-0.084),(0.062,-0.100),(0.058,-0.108),(0,-0.108)], segs=24) | mat("tin", color=(0.62,0.50,0.28), metallic=0.85, roughness=0.32) | group("lantern/dome")
+collar = [extrude2d(hexa(0.078), -0.120, -0.108), extrude2d(hexa(0.068), -0.262, -0.248), extrude2d(hexa(0.050), -0.292, -0.262)] | mat("tin", color=(0.62,0.50,0.28), metallic=0.85, roughness=0.32) | group("lantern/collars")
+crown = [cone(0.012,0.0,0.024,segs=8, at=p(0.073,i,-0.096)) for i in range(6)] + [sphere(0.0055,segs=10,rings=6,at=p(0.073,i,-0.082)) for i in range(6)] | mat("tin", color=(0.62,0.50,0.28), metallic=0.85, roughness=0.32) | group("lantern/crown")
+ribs = [tube([p(0.070,i,-0.118), p(0.076,i,-0.150), p(0.062,i,-0.252)], r=0.0048) for i in range(6)] + [tube([p(0.0755,i,-0.150), p(0.0755,i+1,-0.150)], r=0.0035) for i in range(6)] + [tube([p(0.066,i,-0.236), p(0.066,i+1,-0.236)], r=0.0035) for i in range(6)] | mat("tin", color=(0.62,0.50,0.28), metallic=0.85, roughness=0.32) | group("lantern/ribs")
+_pane = loft([(-0.250,hexa(0.058)),(-0.150,hexa(0.071)),(-0.120,hexa(0.066))])
+glass = _pane | mat("glass_amber", color=(1.0,0.55,0.08), roughness=0.15, alpha=1) | group("lantern/glass")
+panes = [cyl(0.018,0.004,segs=6,axis="x", at=(0.064,0,-0.192)) | rot(0,0,60*i+30) for i in range(6)] | mat("glass_red", color=(0.75,0.04,0.05), roughness=0.15) | group("lantern/medallions")
+rims = [torus(0.020,0.0025,segs=6,rings=6) | rot(0,90,0) | move(0.066,0,-0.192) | rot(0,0,60*i+30) for i in range(6)] | mat("tin", color=(0.62,0.50,0.28), metallic=0.85, roughness=0.32) | group("lantern/medallion_rims")
+feet = [tube([p(0.044,i,-0.290), p(0.054,i,-0.318)], r=0.0045) for i in range(6)] + [sphere(0.007,segs=10,rings=6,at=p(0.055,i,-0.322)) for i in range(6)] | mat("tin", color=(0.62,0.50,0.28), metallic=0.85, roughness=0.32) | group("lantern/feet")

@@ -33,6 +33,9 @@ export function makePlaces(ctx) {
   for (const x of [87, 92, 100, 105]) lamp(x, 83.6, 4.6, WARM, .6, Y); for (const x of [75, 80]) { lamp(x, 79, 5, WARM, .7, Y); halo(x, 3.3, 80.6, WARM, 1.4); }
   for (const x of [87, 93, 99, 105]) halo(x, 3.8, 84.5, WARM, 1.5);
 
+  // the poles are solid (their foot is at y - h / 2)
+  for (const p of poles) ctx.city?.solid?.(p.x, p.z, .16, .16, p.y - p.h / 2, p.y + p.h / 2);
+
   // ---- what is seen
   const group = new THREE.Group(); group.name = 'night-places'; S.add(group);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(0, 0, 0), SC = V(1, 1, 1), UP = V(0, 1, 0), E = new THREE.Euler(0, 0, 0, 'YXZ'), col = new THREE.Color();

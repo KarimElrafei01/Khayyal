@@ -19,13 +19,15 @@ export async function init(ctx) {
   const KERB = .16;
   async function build() {
     const t = performance.now();
-    closure = await makeClosure(ctx);
-    const folk = await makeFolk(S, city.parts.people.assets); decor = makeDecor(S, kit, null, KERB); fx = makeFx(S, kit); const convoy = makeConvoy(S, city.parts.cars, kit);
+    closure = await makeClosure(ctx); await pause();
+    const folk = await makeFolk(S, city.parts.people.assets, pause); await pause(); decor = makeDecor(S, kit, null, KERB); await pause(); fx = makeFx(S, kit); const convoy = makeConvoy(S, city.parts.cars, kit);
     show = await makeShow(ctx, { folk, kit, decor, fx, convoy, closure }); show.folk = folk; show.convoy = convoy; const Qc = () => ctx.mods.find(m => m.Q)?.Q;
     photo = makePhoto(ctx, show); games = makeGames(ctx, { show, convoy, kit, decor, fx, closure, Q: Qc, photo }); clear = makeClear(ctx, { show, convoy, kit, games, closure, Q: Qc }); games.clearing = () => clear.active;
     cost.build = performance.now() - t; return show;
   }
   const want = () => building ||= build();
+  // the next frame, and a moment after it
+  const pause = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   const Q = () => ctx.mods.find(m => m.Q)?.Q;
   const night = () => +(globalThis.KH_TIME?.night || 0);
 
@@ -38,14 +40,34 @@ export async function init(ctx) {
     const o = {}, ok = ROUTES.filter(r => READY.includes(r.id)).map(r => { const d = r.dist(st.x, st.z); r.w(0, r.a0, o); return { r, d, seen: inView(o.x, o.z) }; }).filter(q => forced || q.d > 12 && q.d < 150 && !q.seen);
     ok.sort((a, b) => a.d - b.d); return ok[forced ? 0 : Math.floor(Math.random() * Math.min(2, ok.length))]?.r;
   }
+  let run = 0, busy = 0;
   async function begin(r) {
-    await want(); if (show.st.phase !== 'off') return;
-    show.start(r); told = false;
+    if (busy) return; const me = busy = ++run;
+    try {
+      await want(); if (show.prepare) await show.prepare(pause); if (me !== run || show.st.phase !== 'off') return;
+      show.start(r); told = false; await warm(me);
+    } finally { if (busy === me) busy = 0; }
   }
-  function end() { games?.reset(); clear?.reset(); photo?.reset(); games?.hide(); if (show && show.st.phase !== 'off') show.stop(); wait = 480 + Math.random() * 240; }
+  // textures sent to the graphics chip and shaders compiled a piece at a time, before anything of the wedding is shown
+  async function warm(me) {
+    const { R, cam } = ctx, groups = [decor.group, show.folk.group, show.props, fx.group, S.getObjectByName('zaffa-convoy')].filter(Boolean), tex = new Set(show.folk.textures());
+    for (const g of groups) g.traverse(o => { for (const m of [o.material].flat()) if (m) for (const k of ['map', 'normalMap', 'emissiveMap', 'alphaMap']) if (m[k]) tex.add(m[k]); });
+    const own = decor.group, had = new Set(R.info.programs); show.st.warming = true; own.visible = false;
+    try {
+      for (const t of tex) { if (me !== run) return; R.initTexture(t); await pause(); }
+      for (const g of groups) { if (me !== run) return; await R.compileAsync(g, cam, S); await pause(); }
+      // a shader's first use is a long wait of its own (three reads back its log and tables): take it now, one a frame
+      // (only the shaders made just now: an older one that was never drawn is not ours to wake)
+      for (const p of [...R.info.programs]) if (!had.has(p)) { if (me !== run) return; p.getUniforms(); p.getAttributes(); await pause(); }
+    } catch (e) { console.warn('zaffa warm-up:', e.message); }
+    finally { own.visible = !api.hidden; if (me === run) show.st.warming = false; }
+  }
+  function end() { run++; busy = 0; if (show) show.st.warming = false; games?.reset(); clear?.reset(); photo?.reset(); games?.hide(); if (show && show.st.phase !== 'off') show.stop(); wait = 480 + Math.random() * 240; }
 
   // over, or giving way: they walk off (into the hall, up the pavement), and are gone only where he is not looking
-  const seen = (x, z) => { const v = new THREE.Vector3(x, 1.2, z).project(ctx.cam); return v.z < 1 && Math.abs(v.x) < 1.08 && Math.abs(v.y) < 1.25 && Math.hypot(x - st.x, z - st.z) < 130; };
+  // seen: does any part of a ball round it show in the picture (not just its middle)
+  const VF = new THREE.Frustum(), VM = new THREE.Matrix4(), VB = new THREE.Sphere();
+  const seen = (x, z, rad = 1.2, y = 1) => { if (Math.hypot(x - st.x, z - st.z) - rad > 130) return false; const c = ctx.cam; c.updateMatrixWorld(); VF.setFromProjectionMatrix(VM.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); VB.center.set(x, y, z); VB.radius = rad; return VF.intersectsSphere(VB); };
   function leave() { if (!show || show.st.phase === 'off' || show.st.phase === 'leave') return; games?.reset(); clear?.reset(); games?.hide(); show.leave(seen); if (show.st.phase === 'off') end(); }
   function step(dt, inp) {
     const q = Q();
@@ -77,7 +99,7 @@ export async function init(ctx) {
     if (api.hidden) return;
     glow.value = night();
     if (api.cam) { const [p, l, f = 40] = api.cam; ctx.cam.position.set(...p); ctx.cam.lookAt(...l); ctx.cam.fov = f; ctx.cam.updateProjectionMatrix(); ctx.cam.updateMatrixWorld(); }
-    show.draw(dt, night(), ctx.cam); decor.draw(dt, night()); if (show.st.phase !== 'gather') { fx.update(dt, night()); show.convoy.lights(night()); }
+    show.draw(dt, night(), ctx.cam); decor.draw(dt, night(), ctx.cam); if (show.st.phase !== 'gather') { fx.update(dt, night()); show.convoy.lights(night()); }
     games.draw(dt); clear.draw(dt); photo.draw(dt);
   }
   const api = { ctx, cam: null, begin: id => begin(ROUTES.find(r => r.id === id)), end, leave, want, ROUTES, get show() { return show; }, get closure() { return closure; }, cost, kit };

@@ -1,0 +1,12 @@
+# cannon-bone guard, flat before wrapping: X around the leg (-0.11..0.11), Y from knee (0) down (0.24), Z lift
+_o = [(-0.105,0.012),(-0.06,0.0),(0,-0.022),(0.06,0.0),(0.105,0.012),(0.098,0.12),(0.092,0.225),(0.045,0.245),(0,0.252),(-0.045,0.245),(-0.092,0.225),(-0.098,0.12)]
+plate = extrude2d(_o, 0.0, 0.0045) | mat("metal", color=(0.6,0.62,0.66), metallic=1.0, roughness=0.3)
+rim = tube([(x,y,0.0048) for (x,y) in _o] + [(-0.105,0.012,0.0048)], r=0.0044) | mat("gild", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.28)
+ridge = tube([(0,-0.006,0.004),(0,0.06,0.012),(0,0.17,0.010),(0,0.245,0.004)], r=0.0065) | mat("gild", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.25)
+boss = revolve([(0,0.004),(0.028,0.004),(0.028,0.008),(0.022,0.009),(0.017,0.015),(0.008,0.020),(0,0.021)], segs=24) | move(0,0.045,0) | mat("gild", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.25)
+_fl = [(0.036,0.07,0.0045),(0.040,0.13,0.0070),(0.034,0.21,0.0045)]
+fl = union([tube([(s*x,y,z) for (x,y,z) in _fl], r=0.0038) for s in [-1,1]] + [tube([(s*(x+0.030),y+0.005,z) for (x,y,z) in _fl], r=0.0032) for s in [-1,1]]) | mat("metal", color=(0.6,0.62,0.66), metallic=1.0, roughness=0.24)
+bands = union([tube([(-0.096,y,0.0052),(0.096,y,0.0052)], r=0.0036) for y in [0.070, 0.200]]) | mat("strap", color=(0.20,0.07,0.04), metallic=0.0, roughness=0.65)
+_pr_rivets = sphere(0.0046, segs=8, rings=4)
+_at_rivets = [(s*0.083, y, 0.006) for s in [-1,1] for y in [0.030,0.070,0.135,0.200]]
+rivets = union([_pr_rivets | move(x, y, z) for (x, y, z) in _at_rivets]) | mat("gild", color=(0.93,0.70,0.30), metallic=1.0, roughness=0.3)

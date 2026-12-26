@@ -44,7 +44,9 @@ export function makeCrowdMeshes(scene, assets, list, opts = {}) {
     A.iPos.array.set([p.x, p.y, p.z, p.yaw], k * 4); A.iScl.array.set([p.sh, p.sw, p.row, p.n], k * 4); A.iAnim.array.set([p.fr, p.flags, p.hy, p.hp], k * 4);
     A.iTop.array.set(st.subarray(0, 4), k * 4); A.iBot.array.set(st.subarray(4, 8), k * 4); A.iHead.array.set(st.subarray(8, 12), k * 4); A.iSkin.array.set(st.subarray(12, 16), k * 4); A.iHair.array.set(st.subarray(16, 20), k * 4); A.iAcc.array.set(st.subarray(20, 24), k * 4); A.iBlend.array.set([p.bRow || 0, p.bN || 1, p.bFr || 0, p.bW || 0], k * 4); };
   const camFr = new THREE.Frustum(), frus = (cam) => { pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm); return fr; };
+  let eye = null;   // the camera that draws this crowd, learnt from the first fill
   const fill = (rec, cam, shadow, shCam) => {
+    if (!shadow) eye = cam;
     const F = shadow ? frus(shCam) : frus(cam), cx = cam.matrixWorld.elements[12], cy = cam.matrixWorld.elements[13], cz = cam.matrixWorld.elements[14]; let k = 0;
     for (const p of rec.people) { if (!p.vis) continue; sph.center.set(p.x, p.y + .9 * p.sh, p.z); sph.radius = 1.35 * p.sh + (p.wide ? .25 : 0);
       if (!F.intersectsSphere(sph)) continue; const d = Math.hypot(p.x - cx, p.z - cz); if ((d >= rec.lodDist) !== (rec.lod === 1)) continue; if (d > (opts.farDist ?? 150)) continue;
@@ -60,6 +62,19 @@ export function makeCrowdMeshes(scene, assets, list, opts = {}) {
   const bt = new THREE.CanvasTexture(cv), blobs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: true }), 128); blobs.frustumCulled = false; blobs.count = 0; blobs.renderOrder = 1; group.add(blobs);
   const bm = new THREE.Matrix4(), bq = new THREE.Quaternion(), bs = new THREE.Vector3(), bp = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   blobs.onBeforeRender = (r, sc, cam) => { const F = frus(cam); camFr.copy(F); stats.rendered = true; let k = 0; for (const p of list) { if (!p.vis || k >= 128) continue; sph.center.set(p.x, p.y, p.z); sph.radius = 1; if (!F.intersectsSphere(sph)) continue; const sz = p.blob || .9; bq.setFromAxisAngle(up, p.yaw); bs.set(sz * p.sw, 1, sz * p.sw * 1.15); bp.set(p.x, p.y + .014, p.z); bm.compose(bp, bq, bs); blobs.setMatrixAt(k++, bm); } blobs.count = k; sendN(blobs.instanceMatrix, k); };
+  // A mesh with nobody to draw is hidden: with a count of nought three.js still sets up its shader and buffers, in the
+  // picture and again in the shadows. Decided just before each render, by the same rules as fill(): the near or the far
+  // body by distance, and in view or close enough to throw a shadow into it.
+  const upd = group.updateMatrixWorld;
+  group.updateMatrixWorld = function (force) {
+    if (eye) { eye.updateMatrixWorld(); const F = frus(eye), cx = eye.matrixWorld.elements[12], cz = eye.matrixWorld.elements[14], far = opts.farDist ?? 150;
+      for (const rec of recs) { let any = false;
+        for (const p of rec.people) { if (!p.vis) continue; const d = Math.hypot(p.x - cx, p.z - cz); if ((d >= rec.lodDist) !== (rec.lod === 1) || d > far) continue;
+          if (d >= 45) { sph.center.set(p.x, p.y + .9 * p.sh, p.z); sph.radius = 1.35 * p.sh + (p.wide ? .25 : 0); if (!F.intersectsSphere(sph)) continue; }
+          any = true; break; }
+        rec.mesh.visible = any; } }
+    upd.call(this, force);
+  };
   list.forEach(p => recs.filter(r => r.arch === p.arch).forEach(r => r.people.push(p)));
   // give a person another body (when he comes back round as somebody else)
   const move = (p, arch) => { if (p.arch === arch) return; for (const r of recs) if (r.arch === p.arch) r.people.splice(r.people.indexOf(p), 1); p.arch = arch; for (const r of recs) if (r.arch === arch) r.people.push(p); };

@@ -1,0 +1,4 @@
+# One leaf of an old Cairo louvred window shutter, 0.42 wide x 1.16 tall. Hinge line at x = 0, the leaf runs towards +X; face towards -Y; bottom at z = 0.
+frame = [box(0.055,0.040,1.16,at=(x,0,0.58)) for x in [0.0275,0.3925]] + [box(0.312,0.040,h,at=(0.21,0,z)) for (z,h) in [(0.045,0.09),(0.46,0.07),(1.125,0.07)]] | mat("paint_shutter", color=(0.055,0.15,0.12), roughness=0.6) | group("shutter/frame")
+slats = [box(0.312,0.010,0.050,at=(0.21,0.004,z), rot=(35,0,0)) for z in [0.125+0.042*i for i in range(8)] + [0.525+0.042*i for i in range(14)]] | mat("paint_shutter", color=(0.055,0.15,0.12), roughness=0.6) | group("shutter/slats")
+hinges = [cyl(0.011,0.09,segs=12,at=(0,-0.018,z)) for z in [0.18,0.98]] + [box(0.09,0.006,0.028,at=(0.045,-0.023,z)) for z in [0.18,0.98]] + [sphere(0.014,segs=10,rings=6,at=(0.38,-0.032,0.55))] | mat("iron", color=(0.05,0.045,0.04), metallic=0.75, roughness=0.55) | group("shutter/iron")

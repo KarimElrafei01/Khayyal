@@ -1,0 +1,17 @@
+# the serving end: two great aluminium pots with rice and molokhia, a ladle, a crate of bread
+def _pot(x, r, h) = revolve([(0.001,0.0),(r*0.93,0.0),(r,0.03),(r,h),(r+0.018,h+0.006),(r+0.018,h+0.018),(r-0.012,h+0.014),(r-0.014,0.03),(0.001,0.02)], segs=40) | move(x, 0, 0) | mat("aluminium", color=(0.68,0.69,0.70), metallic=0.9, roughness=0.42)
+pot0 = _pot(-0.45, 0.24, 0.30)
+pot1 = _pot(0.12, 0.19, 0.24)
+def _hand(x, z, s) = tube([(x, -0.07, z), (x + s*0.055, -0.05, z), (x + s*0.055, 0.05, z), (x, 0.07, z)], r=0.011) | mat("aluminium", color=(0.68,0.69,0.70), metallic=0.9, roughness=0.42)
+h0 = _hand(-0.69, 0.25, -1)
+h1 = _hand(-0.21, 0.25, 1)
+h2 = _hand(-0.07, 0.19, -1)
+h3 = _hand(0.31, 0.19, 1)
+rice = sphere(0.224, segs=48, rings=20) | scale(1,1,0.34) | deform("noise", amount=0.006, scale=38, octaves=3, seed=4) | move(-0.45, 0, 0.27) | mat("rice", color=(0.93,0.88,0.72), roughness=0.72)
+molo = cyl(0.176, 0.02, segs=40, z0=0.19) | move(0.12, 0, 0) | mat("molokhia", color=(0.06,0.17,0.02), roughness=0.2)
+ladle = tube([(0.14,0.02,0.20),(0.20,0.14,0.34),(0.23,0.20,0.42),(0.24,0.23,0.40)], r=0.009) | mat("steel", color=(0.7,0.72,0.74), metallic=0.95, roughness=0.25)
+lid = revolve([(0.001,0.045),(0.20,0.03),(0.252,0.0),(0.255,0.012),(0.20,0.047),(0.04,0.065),(0.025,0.095),(0.001,0.095)], segs=40) | rot(74,0,0) | move(-0.45, -0.30, 0.25) | mat("aluminium", color=(0.62,0.63,0.64), metallic=0.9, roughness=0.5)
+_cw = box(0.52, 0.36, 0.16, at=(0.66, 0, 0.08)) | cut(box(0.48, 0.32, 0.2, at=(0.66, 0, 0.12)))
+_sl = [box(0.07, 0.6, 0.05, at=(0.49 + i*0.085, 0, 0.08)) for i in range(5)]
+crate = _cw | cut(_sl) | mat("crate", color=(0.05,0.22,0.55), roughness=0.45)
+loaves = [sphere(0.095, segs=20, rings=10) | scale(1,0.95,0.19) | deform("noise", amount=0.004, scale=28, octaves=2, seed=i) | rot(0, 66 + (i%3)*5, i*4 - 8) | move(0.50 + i*0.052, -0.04 + 0.08*(i%2), 0.13) for i in range(7)] | mat("bread", color=(0.66,0.43,0.20), roughness=0.85)
