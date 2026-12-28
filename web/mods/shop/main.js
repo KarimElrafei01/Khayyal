@@ -49,10 +49,15 @@ export async function make(ctx) {
   const shelf = new THREE.Group(); shelf.name = 'shop-goods'; place.root.add(shelf); shelf.visible = false;
   const shows = new Map(), queue = [], used = { weapons: 0, outfits: 0, suits: 0, horsegear: 0 };
   for (const it of items) { const list = it.slot === 'suit' ? 'suits' : it.cat, sl = place.slots[list]?.[used[list]++]; if (sl) queue.push([it, sl, list]); else if (list !== 'characters') console.warn('shop: no room to show ' + it.id); }
-  const tagGeo = new THREE.PlaneGeometry(.6, .225);
   const state = it => ({ owned: store.owns(it.id), worn: store.worn()[it.slot] === it.id });
-  function tagOf(it) { const s = state(it), t = new THREE.CanvasTexture(tagTex(it, s.owned, s.worn)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-  function retag() { for (const [id, v] of shows) { v.tag.material.map.dispose(); v.tag.material.map = v.tag.material.emissiveMap = tagOf(byId.get(id)); } }
+  // ---- price cards: every card is a cell of one picture, and all cards in a window or on the shelves are one mesh
+  const CW = 384, CH = 144, COLS = 5, ROWS = Math.ceil(queue.length / COLS) || 1, sheet = document.createElement('canvas'); sheet.width = CW * COLS; sheet.height = CH * ROWS;
+  const sheetTex = new THREE.CanvasTexture(sheet); sheetTex.colorSpace = THREE.SRGBColorSpace; sheetTex.anisotropy = 8;
+  const cardMat = new THREE.MeshStandardMaterial({ map: sheetTex, emissiveMap: sheetTex, emissive: 0xffffff, emissiveIntensity: .35, roughness: .8 });
+  const drawCard = (it, i) => { const s = state(it); sheet.getContext('2d').drawImage(tagTex(it, s.owned, s.worn), i % COLS * CW, Math.floor(i / COLS) * CH); };
+  const cardIds = queue.map(q => q[0].id);
+  function retag() { cardIds.forEach((id, i) => drawCard(byId.get(id), i)); sheetTex.needsUpdate = true; }
+  const card = (i, pos, ry, scale) => { const g = new THREE.PlaneGeometry(.6, .225), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % COLS + uv.getX(k)) / COLS, 1 - (Math.floor(i / COLS) + 1 - uv.getY(k)) / ROWS); return g.scale(scale, scale, scale).rotateY(ry).translate(...pos); };
   // fit a model into the room a slot has
   function fitted(obj, sl, list) {
     const inner = new THREE.Group(); inner.add(obj); inner.updateMatrixWorld(true);
@@ -76,22 +81,65 @@ export async function make(ctx) {
       g.add(new THREE.Mesh(geo, list[0].material)); for (const o of list) if (o.children.length) o.visible = true, o.geometry = new THREE.BufferGeometry(); else o.removeFromParent(); }
     g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
   }
-  function vitrine(obj, f, tagMat) {
+  function vitrine(obj, f) {
     const g = fitted(obj, f, f.id.startsWith('suit') ? 'suits' : 'case'); cases.add(g);
     g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.material = Array.isArray(o.material) ? o.material.map(lamp) : lamp(o.material); } });
     weld(g);
-    const card = new THREE.Mesh(tagGeo, tagMat); card.position.set(...f.tag); card.scale.setScalar(.72); cases.add(card);
   }
+  // a new item stays hidden until its shaders are built, so walking up to the shop never stalls on them
+  function ready(objs) { if (!ctx.R.compileAsync) return; for (const o of objs) { o.visible = false; const show = () => { o.visible = true; }; ctx.R.compileAsync(o, ctx.cam, S).then(show, show); } }
   function showOne() {
     const next = queue.shift(); if (!next) return; const [it, sl, list] = next;
     let obj; try { obj = it.model(); } catch (e) { console.warn('shop: no model for ' + it.id, e.message); return; }
     const feature = place.slots.show.find(f => f.id === it.id), copy = feature && obj.clone(true); // the window's copy shares the geometry
-    const g = fitted(obj, sl, list); shelf.add(g);
+    const g = fitted(obj, sl, list); weld(g); shelf.add(g);
     g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-    const map = tagOf(it), tag = new THREE.Mesh(tagGeo, new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: .35, roughness: .8 }));
-    if (feature) vitrine(copy, feature, tag.material);
-    tag.position.set(...sl.tag); tag.rotation.y = list === 'suits' ? PI / 2 : sl.ry; if (list === 'suits') tag.scale.setScalar(.9); shelf.add(tag);
-    shows.set(it.id, { g, tag, ry: sl.ry, spin: sl.floor !== undefined && list !== 'suits' });
+    if (feature) { const n = cases.children.length; vitrine(copy, feature); ready(cases.children.slice(n)); }
+    shows.set(it.id, { g, ry: sl.ry, spin: sl.floor !== undefined && list !== 'suits' });
+    ready([g]);
+  }
+
+  if (queue.length) {
+    const onShelf = queue.map(([, sl, list], i) => card(i, sl.tag, list === 'suits' ? PI / 2 : sl.ry, list === 'suits' ? .9 : 1));
+    const inCase = queue.map(([it], i) => { const f = place.slots.show.find(f => f.id === it.id); return f && card(i, f.tag, 0, .72); }).filter(Boolean);
+    shelf.add(new THREE.Mesh(mergeGeometries(onShelf), cardMat)); if (inCase.length) cases.add(new THREE.Mesh(mergeGeometries(inCase), cardMat));
+    retag(); document.fonts?.ready.then(retag); // once more when the Arabic lettering has arrived
+  }
+
+  // ---- the rack: the shelves as he sees them until he opens the shop. Parts of different items that look alike, colour apart,
+  // are one mesh with the colour kept on its points; the items themselves come back when the screen opens (they turn and grow there)
+  const rack = new THREE.Group(), racked = []; rack.name = 'shop-rack'; rack.visible = false; shelf.add(rack);
+  const look = m => Object.keys(m).filter(k => !['uuid', 'name', 'id', 'color', 'version', 'userData', '_listeners', 'vertexColors'].includes(k)).map(k => { const v = m[k]; return k + ':' + (v?.isTexture ? v.uuid : v?.isColor ? v.getHex() : JSON.stringify(v)); }).join();
+  function part(o, toShelf) {
+    const src = o.geometry, tint = o.material.color, own = o.material.vertexColors && src.attributes.color, geo = new THREE.BufferGeometry(), count = src.attributes.position.count;
+    for (const [name, a] of Object.entries(src.attributes)) { if (name === 'color') continue; const out = new Float32Array(count * a.itemSize); for (let i = 0; i < count; i++) for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k); geo.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize)); }
+    const col = new Float32Array(count * 3); for (let i = 0; i < count; i++) { col[i * 3] = tint.r * (own ? own.getX(i) : 1); col[i * 3 + 1] = tint.g * (own ? own.getY(i) : 1); col[i * 3 + 2] = tint.b * (own ? own.getZ(i) : 1); }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setIndex(new THREE.BufferAttribute(src.index ? Uint32Array.from(src.index.array) : Uint32Array.from({ length: count }, (_, i) => i), 1));
+    return geo.applyMatrix4(toShelf.clone().multiply(o.matrixWorld));
+  }
+  function bake() {
+    shelf.updateMatrixWorld(true); const inv = shelf.matrixWorld.clone().invert(), sets = new Map();
+    for (const { g } of shows.values()) g.traverse(o => {
+      const m = o.material, at = o.isMesh && o.geometry.attributes;
+      if (!at?.position || o.isInstancedMesh || o.isSkinnedMesh || o.children.length || Array.isArray(m) || !m.isMeshStandardMaterial || Object.hasOwn(m, 'onBeforeCompile') || Object.keys(o.geometry.morphAttributes).length || o.matrixWorld.determinant() < 0 || (m.vertexColors && at.color?.itemSize !== 3)) return;
+      for (let p = o; p !== g; p = p.parent) if (!p.visible) return;
+      const key = look(m) + Object.keys(at).filter(n => n !== 'color').sort().map(n => n + at[n].itemSize).join(); (sets.get(key) || sets.set(key, []).get(key)).push(o);
+    });
+    for (const list of sets.values()) {
+      if (list.length < 2) continue; const geo = mergeGeometries(list.map(o => part(o, inv)), false); if (!geo) continue;
+      const mat = list[0].material.clone(); mat.color.setRGB(1, 1, 1); mat.vertexColors = true;
+      const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = mesh.receiveShadow = false; rack.add(mesh); racked.push(...list);
+    }
+  }
+  const useRack = on => { rack.visible = on; for (const o of racked) o.visible = !on; };
+  // send the whole shop to the graphics chip now, by drawing it once into a picture nobody sees
+  function upload() {
+    const groups = [place.root, shelf, cases, people, rack], was = groups.map(o => o.visible), culled = [], rt = new THREE.WebGLRenderTarget(4, 4);
+    for (const o of groups) o.visible = true; for (const o of racked) o.visible = true;
+    for (const o of [place.root, people]) o.traverse(x => { if (x.frustumCulled) { x.frustumCulled = false; culled.push(x); } });
+    ctx.R.setRenderTarget(rt); ctx.R.render(S, cam); ctx.R.setRenderTarget(null); rt.dispose();
+    for (const o of culled) o.frustumCulled = true; groups.forEach((o, i) => { o.visible = was[i]; }); useRack(!!racked.length);
   }
 
   // ---- the glowing spots
@@ -216,8 +264,9 @@ export async function make(ctx) {
     },
     after(dt) { for (const g of Object.values(gear)) g.after?.(dt); },
     draw(dt, snap) {
-      const d = hypot(st.x - midX, st.z - midZ); place.root.visible = d < 240; shelf.visible = d < 42; cases.visible = d < 30; people.visible = d < 60;
+      const d = hypot(st.x - midX, st.z - midZ); place.root.visible = d < 240; shelf.visible = d < 18; cases.visible = d < 30; people.visible = d < 60;
       if (open) { if (open.horse) standHorse(dt); frame(dt, snap); }
+      if (racked.length && rack.visible === !!open) useRack(!open);
       for (const g of Object.values(gear)) g.draw?.(dt, snap);
       // the thing he is looking at turns on its stand
       pulse += dt; const sel = open ? rows()[open.sel]?.id : null; for (const [id, v] of shows) { if (v.spin) v.g.rotation.y = id === sel ? v.g.rotation.y + dt * 1.2 : v.ry; v.g.scale.setScalar(id === sel ? 1.06 + .025 * sin(pulse * 4) : 1); }
@@ -226,6 +275,8 @@ export async function make(ctx) {
       if (line && lineT > 0 && keeper && d < 14 && (inside || open)) { keeper.lips(lips); lips.y += .32; lips.project(cam); const on = lips.z < 1 && abs(lips.x) < 1 && abs(lips.y) < 1; ui.say(on ? [(lips.x + 1) / 2 * innerWidth, max(60, (1 - lips.y) / 2 * innerHeight)] : null, line[0], line[1]); } else ui.say(null);
     },
     key,
+    // all the goods at once, behind the loading screen: each one takes up to half a second, too long for a frame of play
+    stock() { while (queue.length) showOne(); bake(); useRack(true); }, upload,
     blur() {},
     reset() { if (open) close(); for (const g of Object.values(gear)) g.reset?.(); near = null; },
   };

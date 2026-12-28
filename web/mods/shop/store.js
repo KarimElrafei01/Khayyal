@@ -9,6 +9,9 @@ export function makeStore(ctx) {
   const save = () => { const q = Q(); if (q) { q.save(); return; } if (ctx.TEST) return; try { localStorage.setItem(KEY, JSON.stringify(own)); } catch (e) { /* private window */ } };
   const shop = () => { const m = mem(), s = m.shop ||= {}; s.owned ||= {}; s.on ||= {}; return s; };
   const money = () => { const v = mem().money; return Number.isFinite(v) ? v : START; };
+  // ?cash=20000 fills the wallet up to that much, for trying things on; it never takes money away
+  const want = Number(new URLSearchParams(globalThis.location?.search).get('cash'));
+  if (want > money()) { mem().money = Math.min(Math.floor(want), 1e6); save(); }
   return {
     money, owns: id => !!shop().owned[id], worn: () => ({ ...shop().on }),
     // true when it is his (now or already); false when the purse is too thin

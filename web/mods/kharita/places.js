@@ -24,6 +24,7 @@ export function places(ctx, plan, weddings) {
   const show = globalThis.KH_ZAFFA?.show;
   if (show && !['off', 'leave', 'failed', 'gather'].includes(show.st.phase) && show.st.r) { const o = show.st.r.w(0, show.st.s ?? show.st.r.a0, {}); add('zaffa', 'play', 'ring', 'زفة', 'Wedding', o.x, o.z, 'A procession on ' + show.st.r.en + '. Dance with them!', { keys: 'stand in the ring', main: true, live: true, now: 'Now' }); }
   const sh = globalThis.KH_SHOP; if (sh) add('heroshop', 'food', 'shop', 'الحاج سوبر وأولاده', 'Hagg Super & Sons', sh.x, sh.z, 'Hero outfitters: weapons, suits, helmets, capes and horse armour. Buy with your own money and try it on.', { keys: 'G shop · I my gear', main: true });
+  for (const p of globalThis.KH_TALABAT_PLACES?.() || []) add(p.id, p.cat, p.icon, p.ar, p.en, p.x, p.z, p.text, p);   // the rider stand, and the order he is carrying
   // Ramadan only: what the Ramadan modules put up (ramadan.js lists them once built)
   if (T?.ramadan) for (const p of globalThis.KH_RAMADAN_PLACES || []) { const table = p.id.startsWith('maeda'), own = p.id === 'iftar-cannon' ? 'cannon' : p.id === 'mesaharaty' ? 'drum' : null;
     add(p.id, own ? 'play' : 'see', own || (table ? 'moon' : 'lantern'), p.ar, p.en, p.x, p.z, own ? p.note : 'Ramadan only. ' + (table ? 'Long tables on the square; iftar is served to anyone at sunset.' : p.id === 'great-fanoos' ? 'The giant fanous hanging over the main road by the square.' : 'A lane of the old quarter hung close with lanterns.'), { main: p.id !== 'maeda2', ramadan: true, src: p }); }
@@ -42,6 +43,7 @@ export function places(ctx, plan, weddings) {
   add('mosque', 'see', 'dome', 'الجامع الكبير', 'The great mosque', 98, -20, 'In the heart of Old Cairo.');
   if (plan.HILL) add('tunnel', 'see', 'tunnel', 'نفق المقطم', 'Mokattam Tunnel', 184, 43, 'Through the hill to New Cairo.');
   if (N) { add('compound', 'see', 'gate', 'الكمبوند', 'Gated compound', N.compound.gate.x + 3, N.compound.gate.z, 'Guards at the gate, villas, lawns and a lagoon inside.', { main: true }); add('mall', 'see', 'shop', 'المول', 'The mall', (N.plaza.x0 + N.plaza.x1) / 2, (N.plaza.z0 + N.plaza.z1) / 2, 'Open plaza with fountains.'); }
+  if (N) add('guc', 'see', 'gate', 'الجامعة الألمانية بالقاهرة', 'German University in Cairo', 378, 70, 'North of New Cairo: follow the avenue to its end and turn east along the wall. A fan-made likeness of the campus.', { main: true });
   for (const [id, x, z, n] of [['sayes1', -4.9, -18.5, 'Uncle Shaaban, downtown'], ['sayes2', -132.9, -18, 'Abu Karim, the corniche'], ['sayes3', 315.85, -43, 'Uncle Bayoumi, New Cairo']]) add(id, 'see', 'car', 'السايس', 'El Sayes', x, z, n + '. He guides the cars into their places.');
   return L;
 }

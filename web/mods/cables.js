@@ -5,7 +5,7 @@ import { makeTests } from './cables/tests.js';
 
 export async function init(ctx) {
   const { THREE, S, cam, st, city, hero, rig, actor, body, crew, custom, view, FOV, keys, go, snd, puff, pose, blend, mix, ss, cl } = ctx;
-  const world = makeWorld(city, st), fx = makeFx(S, cam), sound = makeSound(st, cam); ctx.cableColor = fx.color;
+  const world = makeWorld(city, st), fx = makeFx(S, cam), sound = makeSound(st, cam); ctx.cableColor = fx.color; ctx.cableWorld = world;
   const V3 = THREE.Vector3, Y = new V3(0, 1, 0), { sin, cos, atan2, hypot, abs, min, max, exp, PI } = Math;
   const G = 25, BODY = 1.2; // swing gravity; the point of him the rope holds (metres above his feet)
   const floorAt = (x, z, y) => city ? city.floor(x, z, y) : 0;

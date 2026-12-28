@@ -2,7 +2,7 @@
 import { CATS, ICON, places } from './places.js';
 import { way, length } from './way.js';
 const PLAN = await import(`../../${globalThis.KH_TOWN}/plan.js`);
-const { hypot, min, max, atan2, sin, cos, round } = Math, X0 = -430, X1 = 376, Z0 = -200, Z1 = 240, S = 2.6, W = X1 - X0, H = Z1 - Z0;
+const { hypot, min, max, atan2, sin, cos, round } = Math, X0 = -430, X1 = 470, Z0 = -200, Z1 = 240, S = 2.6, W = X1 - X0, H = Z1 - Z0;
 const rtl = s => '\u2067' + s + '\u2069', svg = (k, c = 'currentColor') => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 
 function base() {
@@ -17,7 +17,7 @@ function base() {
   rect(SQUARE.x0, SQUARE.x1, SQUARE.z0, SQUARE.z1, '#2f6b52', 3); rect(MAWQAF.x0, MAWQAF.x1, MAWQAF.z0, MAWQAF.z1, '#6a5a3c', 2);
   const zone = { downtown: '#24465c', nile: '#22504f', old: '#54452f', brick: '#573a34' };
   for (const l of LOTS) { if (l.style === 'gate') continue; const d = .6, m = /mosque|palace/.test(l.style); rect(l.x0 + d, l.x1 - d, l.z0 + d, l.z1 - d, m ? '#3b8c86' : zone[l.zone] || '#24465c', .8); }
-  if (NC) { const b = (o, c, r = 1) => rect(o.x0, o.x1, o.z0, o.z1, c, r); b(NC.compound, '#2f6b52', 4); for (const o of [NC.mall, ...NC.offices, NC.cafes, NC.south, NC.north]) b(o, '#3a4668'); b(NC.plaza, '#46626f'); b(NC.fuel, '#7a4632', 2);
+  if (NC) { const b = (o, c, r = 1) => rect(o.x0, o.x1, o.z0, o.z1, c, r); b(NC.compound, '#2f6b52', 4); for (const o of [NC.mall, ...NC.offices, NC.cafes, NC.south]) b(o, '#3a4668'); b(NC.plaza, '#46626f'); b(NC.fuel, '#7a4632', 2);
     g.fillStyle = '#ffffff24'; for (const x of [214, 232, 250, 268, 286]) for (const z of [-50.5, -145.5]) g.fillRect(BX(x + 5), BY(z + 5), 10 * S, 10 * S); g.fillStyle = '#1b6f96'; g.beginPath(); g.ellipse(BX(247), BY(-98), 20 * S, 11 * S, 0, 0, 7); g.fill(); }
   for (const r of ROADS) if (!r.elev) r.axis === 'z' ? rect(r.c - r.road, r.c + r.road, r.a, r.b, '#86a5b5') : rect(r.a, r.b, r.c - r.road, r.c + r.road, '#86a5b5');
   g.strokeStyle = '#ffffff70'; g.lineWidth = 1.2; g.setLineDash([8, 9]); for (const r of ROADS) if (!r.elev) { g.beginPath(); if (r.axis === 'z') { g.moveTo(BX(r.c), BY(r.a)); g.lineTo(BX(r.c), BY(r.b)); } else { g.moveTo(BX(r.a), BY(r.c)); g.lineTo(BX(r.b), BY(r.c)); } g.stroke(); } g.setLineDash([]);
@@ -104,7 +104,7 @@ export async function make(ctx) {
   }
   function little() {
     const hide = !small || small.hidden; if (over.hidden !== hide) over.hidden = hide; og.setTransform(dpr, 0, 0, dpr, 0, 0); og.clearRect(0, 0, 150, 150); if (hide) return; const R = 75, m = R / 105, X = x => R + (st.x - x) * m, Y = z => R + (st.z - z) * m;
-    og.save(); og.beginPath(); og.arc(R, R, R - 3, 0, 7); og.clip(); if (!Q()?.now) line(og, X, Y, 3); og.restore();
+    og.save(); og.beginPath(); og.arc(R, R, R - 3, 0, 7); og.clip(); if (!Q()?.now || Q().now.route) line(og, X, Y, 3); og.restore();
     for (const p of list) { const g1 = goal?.id === p.id; if (p.cat === 'race' && !g1) continue; let x = X(p.x) - R, y = Y(p.z) - R; const d = hypot(x, y); if (d > R - 11) { if (!g1 && !p.live) continue; x *= (R - 11) / d; y *= (R - 11) / d; } if (hypot(x, y) < 9 && !g1) continue; const r = g1 ? 10 : 8; og.beginPath(); og.arc(R + x, R + y, r, 0, 7); og.fillStyle = g1 ? '#ffd34d' : CATS[p.cat].col; og.fill(); og.lineWidth = 1.5; og.strokeStyle = '#07121b'; og.stroke(); og.save(); og.translate(R + x, R + y); og.scale(r / 15, r / 15); og.translate(-12, -12); og.lineWidth = 2.5; og.lineCap = og.lineJoin = 'round'; og.stroke(paths[p.icon]); og.restore(); }
   }
   const api = {

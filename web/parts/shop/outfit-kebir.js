@@ -15,7 +15,7 @@ const arm = (x, y, z) => { const q = abs(x), seg = (a, b) => { const u = [b[0] -
 
 // the front of the jacket: a V down to the top button, and a cut-away below the bottom one that shows the belt
 const BUTTON = 1.17, TOP = 1.535;
-const vee = y => y > BUTTON ? (y - BUTTON) / (TOP - BUTTON) * .09 : y < 1.14 ? (y > 1.035 ? min(.037, (1.14 - y) * .45) : lerp(.002, .037, cl((y - .975) / .06))) : .0015;
+const vee = y => y > BUTTON ? (y - BUTTON) / (TOP - BUTTON) * .09 : y < 1.14 ? (y > 1.055 ? min(.034, (1.14 - y) * .45) : lerp(.001, .034, cl((y - 1.02) / .035))) : .0015;
 const lapelW = y => .012 + .05 * cl((y - BUTTON) / .2) - .03 * max(0, 1 - abs(y - 1.452) / .02);
 const jacketField = (x, y, z) => { const [d, along, tf] = arm(x, y, z);
   if (abs(x) > .185 && y > .9 && d < .14) return max(along - .522, tf > .99 ? .01 : -.01);
@@ -119,7 +119,7 @@ export function kebir({ B, hero, fin }) {
         H += flap * .0028; col *= 1. - .5 * sm(.0026, .0008, abs(fl - .0014)) * (1. - back);
         vec2 w = vec2(p.x - .095, p.y - 1.375 - .12 * (p.x - .095)); float wl = max(abs(w.x) - .032, abs(w.y) - .006), welt = sm(.001, -.001, wl) * (1. - back);
         H += welt * .0018; col *= 1. - .5 * sm(.0022, .0006, abs(wl - .001)) * (1. - back);
-        float edge = sm(.006, .001, abs(q - (p.y > ${BUTTON} ? (p.y - ${BUTTON}) / ${(TOP - BUTTON).toFixed(3)} * .09 : p.y < 1.14 ? (p.y > 1.035 ? min(.037, (1.14 - p.y) * .45) : mix(.002, .037, clamp((p.y - .975) / .06, 0., 1.))) : .0015))) * (1. - back); H += edge * .0012; col *= 1. - .25 * edge;
+        float edge = sm(.006, .001, abs(q - (p.y > ${BUTTON} ? (p.y - ${BUTTON}) / ${(TOP - BUTTON).toFixed(3)} * .09 : p.y < 1.14 ? (p.y > 1.055 ? min(.034, (1.14 - p.y) * .45) : mix(.001, .034, clamp((p.y - 1.02) / .035, 0., 1.))) : .0015))) * (1. - back); H += edge * .0012; col *= 1. - .25 * edge;
         H += sm(.07, .0, abs(p.y - 1.12)) * sm(.02, .07, q) * sin(p.y * 260. - q * 190.) * .0009;
       } else {
         H += sm(.075, .015, abs(along - .285)) * sin(along * 260. + L.x * 70.) * .0019 + sm(.05, .01, abs(along - .47)) * sin(along * 330. - L.x * 40.) * .0009;

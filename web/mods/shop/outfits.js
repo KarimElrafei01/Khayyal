@@ -243,10 +243,12 @@ export async function make(ctx) {
   function equip(id) { const it = items.find(i => i.id === id); if (!it) return false; if (on[it.slot]?.id === id) return true; unequip(it.slot); const ps = pieces(id); ps.forEach(attach); ctx.actor.updateMatrixWorld(true); ps.forEach(p => p.update?.(0, true)); on[it.slot] = { id, pieces: ps }; return true; }
 
   // a standalone copy, standing still in bind pose and centred on the origin, for the shop's shelves
+  // a suit on the shelf is seen from a few metres: the body's middle detail (about a sixth of the triangles) stands in for the full one
+  const lite = {}, shelfGeo = part => lite[part] ||= (() => { const src = B.mesh[part].geometry, g = new THREE.BufferGeometry(); for (const n in src.attributes) g.setAttribute(n, src.attributes[n]); g.setIndex(new THREE.BufferAttribute(B.mid[part], 1)); return g; })();
   const still = it => {
     const g = new THREE.Group(), flat = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; return m; };
     for (const p of pieces(it.id)) {
-      if (p.skin) { g.add(flat(B.mesh.suit.geometry, p.skin.body), flat(B.mesh.mask.geometry, p.skin.mask || own.mask), flat(B.mesh.boots.geometry, p.skin.boots)); continue; }
+      if (p.skin) { g.add(flat(shelfGeo('suit'), p.skin.body), flat(shelfGeo('mask'), p.skin.mask || own.mask), flat(shelfGeo('boots'), p.skin.boots)); continue; }
       if (p.still) { const s = p.still(); if (p.cape) s.position.set(0, 1.03, -.16); g.add(s); continue; }
       if (p.obj.isSkinnedMesh) { g.add(flat(p.obj.geometry, p.obj.material)); continue; }
       const c = p.obj.clone(); p.place?.(c); g.add(c);

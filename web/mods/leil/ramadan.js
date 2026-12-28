@@ -195,7 +195,7 @@ export async function make(ctx, clock) {
   async function set(v) {
     on = !!v; clock.ramadan = on;
     if (on) {
-      if (!built) { building ||= build(); try { built = await building; } catch (e) { console.warn('ramadan: could not build', e.message); on = clock.ramadan = false; building = null; return; } }
+      if (!built) { if (!building) { say('بنجهّز رمضان…', 'Setting up Ramadan…', 8); building = new Promise(r => setTimeout(r, 80)).then(build); } /* (the wait lets the line appear first) */ try { built = await building; } catch (e) { console.warn('ramadan: could not build', e.message); on = clock.ramadan = false; building = null; return; } }
       if (!on) return;
       built.group.visible = true; built.maeda.set(true); for (const b of built.mb) b.y1 = b.top; lampsExtra.length = 0; built.decor?.set(true); for (const m of built.extras) m.set(true); for (const b of [...built.db, ...built.eb]) b.y1 = b.top;
       say('رمضان كريم', 'Ramadan kareem', 4);

@@ -149,8 +149,8 @@ function rows(C) {
   if (x < 371) row(C, x + .3, 372, S.z0, -179, 1, 555, false);
   for (let px = S.x0 + 8; px < 370; px += 13) C.add(px, -177, (G, far) => { if (((px / 13) | 0) % 3 === 0) palm(C, G, px, -176.8, 6, far); else hedge(C, G, px - 4, px + 4, -177.6, -176.4, .5, far, 0); });
   C.ground(N.x0, 328.5, 50, N.z1, K.paving, 0xcdbfa4); C.ground(328.5, 372, 52, N.z1, K.paving, 0xcdbfa4);
-  let j = 0; for (const [a, b] of [[297, 311], [311, 324], [324, 336], [336, 349], [349, 361], [361, 372]]) row(C, a + .25, b - .25, 53.2, N.z1, -1, 811 + j++ * 7, true);
-  for (const px of [303, 318, 331, 344, 357]) C.add(px, 52.4, (G, far) => hedge(C, G, px - 1.4, px + 1.4, 52.1, 52.8, .55, far, 0xc8313f));
+  let j = 0; for (const [a, b] of [[297, 311], [311, 324], [324, 336], [336, 349], [349, 361], [361, 372]]) { const k = j++; if (a > 999) row(C, a + .25, b - .25, 53.2, N.z1, -1, 811 + k * 7, true); } // (the whole north row left out: the avenue and the university's street front take its place)
+  for (const px of []) C.add(px, 52.4, (G, far) => hedge(C, G, px - 1.4, px + 1.4, 52.1, 52.8, .55, far, 0xc8313f));
 }
 
 export function makeBlocks(C) { offices(C); cafes(C); rows(C); }

@@ -1,0 +1,3 @@
+# a sat-in bean bag
+_b = sphere(0.46, segs=20, rings=12) | scale(1,1,0.62) | move(0,0,0.27)
+bag = _b | cut(sphere(0.34, segs=16, rings=10, at=(0,-0.06,0.72))) | cut(box(2,2,0.4, at=(0,0,-0.2))) | mat("paint_0", color=(1,1,1), metallic=0, roughness=0.9)

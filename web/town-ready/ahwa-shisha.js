@@ -218,6 +218,7 @@ export async function makeShisha(opts = {}) {
     const w = inst(parts[l].water, wTint, [['aDraw', 1], ['aPat', 2]]), ws = inst(parts[l].water, wShine, [['aDraw', 1], ['aPat', 2]]);
     const br = inst(parts['brazier-' + l].solid, solid, SOLID), rk = inst(parts['rack-' + l].solid, solid, SOLID);
     for (const m of [s, br, rk]) { m.castShadow = k === 0; m.receiveShadow = k < 2; }
+    for (const m of [gl, gs]) m.setColorAt(0, new THREE.Color()); // coloured from the start, so the shader warmed up at load is the one they are drawn with
     if (w) { w.renderOrder = 2; ws.renderOrder = 3; }
     gl.renderOrder = 4; gs.renderOrder = 5;
     return { s, gl, gs, w, ws, br, rk };

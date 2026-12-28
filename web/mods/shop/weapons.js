@@ -2,6 +2,7 @@
 // own three-blow combo and V is its special or ranged attack; K still kicks. Nothing here changes a bare-handed fight.
 // Blows land only where the weapon itself (or its shot) really meets an opponent. Models: web/parts/shop/weapon-*.glb.
 import * as THREE from 'three';
+import { ATTACKS } from '/web/mods/foes.js';
 import { mergeGeometries } from '/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadModel, label, makeFlock, shapes, bubble, canvasTex, seeded } from '/web/parts/shop/weapon-lib.js';
 
@@ -77,27 +78,27 @@ export async function make(ctx) {
   const WEAPONS = [
     { id: 'shibshib', en: "Mama's War Shibshib", ar: 'شبشب ماما الحربي', price: 150, blurb: 'Brass studs, steel toe, the fastest hand in Cairo. Short reach; thrown, it finds its man and comes home.', scale: 1.3, tilt: .5, axis: 'y', seg: [.03, .27], rad: .14,
       stow: { bone: 'root', p: [-.12, .93, -.17], q: E(.1, PI, -.15) },
-      combo: [fore(.42, .17, { dist: .85, dmg: 1.4, push: 1.6 }), back(.42, .17, { dist: .85, dmg: 1.5, push: 2.2, side: -1.5 }), over(.66, .34, { dist: .85, dmg: 2.4, push: 3, up: 2.5, stun: 'shibshib', hold: 1.1 })],
-      special: { name: 'Boomerang slap', cd: 3.5, dur: .62, kind: 'throw', at: [.25], range: 16, dmg: 3, push: 2.4, stun: 'shibshib', hold: 2.0, pose: keys([0, 'stand'], [.16, 'hiR'], [.27, 'thrust'], [.42, 'loL'], [.62, 'stand']), air: true },
-      stats: { Damage: 'combo 1.4 / 1.5 / 2.4', Reach: '1.1 m, thrown 16 m', Knockdown: 'no, stuns', Move: 'quick slaps', Special: 'Boomerang 3.0 (3.5 s)' } },
+      combo: [fore(.42, .17, { dist: .85, dmg: 1.1, push: 1.6 }), back(.42, .17, { dist: .85, dmg: 1.2, push: 2.2, side: -1.5 }), over(.66, .34, { dist: .85, dmg: 2.2, push: 3, up: 2.5, stun: 'shibshib', hold: 1.1 })],
+      special: { name: 'Boomerang slap', cd: 5, dur: .62, kind: 'throw', at: [.25], range: 16, dmg: 2.6, push: 2.4, stun: 'shibshib', hold: 2.0, pose: keys([0, 'stand'], [.16, 'hiR'], [.27, 'thrust'], [.42, 'loL'], [.62, 'stand']), air: true },
+      stats: { Damage: 'combo 1.1 / 1.2 / 2.2', Reach: '1.1 m, thrown 16 m', Knockdown: 'no, stuns', Move: 'quick slaps', Special: 'Boomerang 2.6 (5 s)' } },
     { id: 'nabbout', en: 'Futuwwa’s Nabboot', ar: 'نبوت الفتوة', price: 1400, blurb: 'The tahtib staff of the old alley strongmen, brass shod. The longest reach there is, and a whirlwind.', scale: 1, axis: 'y', seg: [-.45, 1.14], rad: .06, orient: E(.1, 0, -.05),
       carry: arm('R', .42, -.92, .12, 0, -.05, 1, 1), stow: { bone: 'spine01', p: [.16, 1.06, -.19], q: E(-.04, 0, .52) },
-      combo: [fore(.6, .28, { dist: 1.5, dmg: 2, push: 3 }), back(.66, .3, { dist: 1.45, dmg: 1.8, push: 4.2, side: -2 }),
-        { dur: .98, next: .9, kind: 'melee', dist: 1.5, dmg: 3.5, push: 4.5, up: 4, ko: true, stun: 'nabbout', shock: 1.0, pose: keys([0, 'guard'], [.14, 'wheel'], [.34, 'high'], [.44, 'high'], [.6, 'slam'], [.76, 'slam'], [.98, 'guard']), dir: dirs([0, .8, .4, .4], [.07, 0, 1, .2], [.14, -1, 0, .2], [.21, 0, -1, .2], [.28, 1, 0, .2], [.36, 0, .6, -.8], [.46, 0, 1, -.1], [.53, 0, .5, .87], [.6, 0, -.36, .93], [.78, 0, -.36, .93], [.98, 0, .9, .4]), on: [.52, .68] }],
+      combo: [fore(.6, .28, { dist: 1.5, dmg: 2.2, push: 3 }), back(.66, .3, { dist: 1.45, dmg: 2, push: 4.2, side: -2 }),
+        { dur: .98, next: .9, kind: 'melee', dist: 1.5, dmg: 3.6, push: 4.5, up: 4, ko: true, stun: 'nabbout', shock: 1.0, pose: keys([0, 'guard'], [.14, 'wheel'], [.34, 'high'], [.44, 'high'], [.6, 'slam'], [.76, 'slam'], [.98, 'guard']), dir: dirs([0, .8, .4, .4], [.07, 0, 1, .2], [.14, -1, 0, .2], [.21, 0, -1, .2], [.28, 1, 0, .2], [.36, 0, .6, -.8], [.46, 0, 1, -.1], [.53, 0, .5, .87], [.6, 0, -.36, .93], [.78, 0, -.36, .93], [.98, 0, .9, .4]), on: [.52, .68] }],
       special: { name: 'Tahtib whirlwind', cd: 7, dur: 1.15, kind: 'melee', dist: 1.1, travel: 5.5, dmg: 2.2, push: 5, up: 3.6, ko: true, side: -3, spin: t => -TAU * 2 * ss(.2, .92, t), rad: .12, pose: keys([0, 'guard'], [.2, 'wheel'], [.9, 'wheel'], [1.15, 'guard']), dir: dirs([0, -.8, .5, 0], [.2, -1, -.05, .15], [.92, -1, -.05, .15], [1.15, -.3, .9, .3]), on: [.24, .9], again: .36 },
-      stats: { Damage: 'combo 2.0 / 1.8 / 3.5', Reach: '1.9 m', Knockdown: 'finisher and special', Move: 'sweeps, overhead slam', Special: 'Whirlwind 2.2 x2 (7 s)' } },
+      stats: { Damage: 'combo 2.2 / 2.0 / 3.6', Reach: '1.9 m', Knockdown: 'finisher and special', Move: 'sweeps, slam, shrugs off jabs', Special: 'Whirlwind 2.2 x2 (7 s)' } },
     { id: 'koshari', en: 'Koshari Cannon', ar: 'مدفع الكشري', price: 1200, blurb: 'Two shots and a swing of the drum. The special fires the whole cart.', scale: .82, bulky: true, axis: 'z', orient: E(.55, 0, 0), seg: [-.1, .3], rad: .17,
       carry: arm('R', .55, -.95, -.05, .05, -.7, .7, .85), stow: { bone: 'spine01', p: [.02, 1.12, -.17], q: E(-PI / 2 + .12, 0, -.25) },
-      combo: [shot(.14, { range: 8, dmg: 1.2, push: 2 }), shot(.14, { range: 8, dmg: 1.2, push: 2 }), back(.8, .34, { dist: 1.0, dmg: 2.8, push: 5, up: 4, ko: true, dir: dirs([0, .2, 0, 1], [.2, 1, .1, .2], [.33, .1, 0, 1], [.44, -1, 0, .2], [.8, 0, -.2, 1]) })],
+      combo: [shot(.14, { range: 8, dmg: 1.4, push: 2 }), shot(.14, { range: 8, dmg: 1.4, push: 2 }), back(.8, .34, { dist: 1.0, dmg: 2.8, push: 5, up: 4, ko: true, dir: dirs([0, .2, 0, 1], [.2, 1, .1, .2], [.33, .1, 0, 1], [.44, -1, 0, .2], [.8, 0, -.2, 1]) })],
       special: { name: 'Full cart blast', cd: 6, dur: .9, kind: 'blast', at: [.23], range: 9, arc: .42, near: 3.6, dmg: 3, push: 5, up: 4, stun: 'koshari', hold: 2.4, pose: keys([0, 'stand'], [.16, 'hip'], [.22, 'hip'], [.30, 'recoil'], [.6, 'hip'], [.9, 'stand']), dir: dirs([0, 0, -.1, 1], [.22, 0, 0, 1], [.32, 0, .35, 1], [.9, 0, -.2, 1]) },
       twoHands: () => V(0, -.04, .17),
-      stats: { Damage: 'shots 1.2 / 1.2, drum 2.8', Reach: '8 m shots, 9 m blast', Knockdown: 'drum, blast close up', Move: 'shoot, shoot, bash', Special: 'Cart blast 3.0 (6 s)' } },
+      stats: { Damage: 'shots 1.4 / 1.4, drum 2.8', Reach: '8 m shots, 9 m blast', Knockdown: 'drum, blast close up', Move: 'shoot, shoot, bash', Special: 'Cart blast 3.0 (6 s)' } },
     { id: 'flit', en: 'Molokhia Flit Pump', ar: 'طلمبة الملوخية', price: 650, blurb: 'Grandpa’s brass fly pump as a fighting club, refilled with molokhia. Jab, swipe, squirt: down he slides.', scale: 1.1, axis: 'z', orient: E(.5, 0, 0), seg: [-.2, .32], rad: .06,
       carry: arm('R', .42, -1, -.02, .1, -.85, .55, .85), stow: { bone: 'root', p: [-.215, .93, .02], q: E(PI / 2 + .1, 0, 0) },
-      combo: [jabM(.44, .18, { dist: 1.05, dmg: 1.3, push: 2.4 }), back(.54, .24, { dist: 1.0, dmg: 1.6, push: 2.8, side: -1.5 }), shot(.16, { dur: .7, range: 5, dmg: 1.8, push: -1.6, up: 4.6, ko: true, slick: true })],
-      special: { name: 'Molokhia flood', cd: 7, dur: 1.5, kind: 'stream', from: .22, to: 1.26, range: 6.5, arc: .45, dmg: 2, push: -1.6, up: 4.6, ko: true, stun: 'flit', hold: 2.4, pose: keys([0, 'stand'], [.18, 'hip'], [1.3, 'hip'], [1.5, 'stand']), dir: dirs([0, 0, 0, 1], [1.5, 0, 0, 1]) },
+      combo: [jabM(.44, .18, { dist: 1.05, dmg: 1.7, push: 2.4 }), back(.54, .24, { dist: 1.0, dmg: 2, push: 2.8, side: -1.5 }), shot(.16, { dur: .7, range: 5, dmg: 2.2, push: -1.6, up: 4.6, ko: true, slick: true })],
+      special: { name: 'Molokhia flood', cd: 7, dur: 1.5, kind: 'stream', from: .22, to: 1.26, range: 6.5, arc: .45, dmg: 2.4, push: -1.6, up: 4.6, ko: true, stun: 'flit', hold: 2.4, pose: keys([0, 'stand'], [.18, 'hip'], [1.3, 'hip'], [1.5, 'stand']), dir: dirs([0, 0, 0, 1], [1.5, 0, 0, 1]) },
       twoHands: (t, sp) => sp ? V(0, 0, -.245 - .09 * pumpAt(t)) : null,
-      stats: { Damage: 'combo 1.3 / 1.6 / 1.8', Reach: '1.4 m, squirt 5 m', Knockdown: 'squirt and flood slip', Move: 'jab, swipe, squirt', Special: 'Flood 2.0, 6.5 m (7 s)' } },
+      stats: { Damage: 'combo 1.7 / 2.0 / 2.2', Reach: '1.4 m, squirt 5 m', Knockdown: 'squirt and flood slip', Move: 'jab, swipe, squirt', Special: 'Flood 2.4, 6.5 m (7 s)' } },
     { id: 'mizmar', en: 'War Mizmar', ar: 'مزمار الحرب', price: 900, blurb: 'Apricot wood and brass: a mace up close, a sound cannon at range. The wedding blast floors the near and sets the far dancing.', scale: 1.15, tilt: 1.0, axis: 'y', seg: [-.1, .36], rad: .1,
       stow: { bone: 'spine01', p: [-.02, 1.3, -.175], q: E(0, 0, .85) },
       combo: [fore(.5, .22, { dist: .95, dmg: 1.5, push: 2 }), back(.52, .23, { dist: .95, dmg: 1.6, push: 2.6, side: -1.5 }), jabM(.74, .3, { kind: 'blast', at: [.32], dist: 1.4, range: 3.6, arc: .6, dmg: 2.2, push: 6, up: 3, near: 3.6 })],
@@ -109,15 +110,21 @@ export async function make(ctx) {
         { dur: .76, next: .6, kind: 'melee', dist: 1.0, dmg: 2.4, push: 5, side: 2, pose: swing(.76, .34, 'lSwing', 'lOut'), dir: dirs([0, -.2, -1, 0], [.22, -.8, -.1, .6], [.34, .1, -.1, 1], [.45, 1, 0, .2], [.76, .1, -1, .1]), on: [.27, .46] },
         { dur: 1.1, next: 1.0, kind: 'melee', dist: 1.05, dmg: 3.8, push: 5, up: 4.4, ko: true, shock: 1.6, stun: 'anbouba', pose: keys([0, 'guard'], [.3, 'lHigh'], [.44, 'lHigh'], [.62, 'lSlam'], [.82, 'lSlam'], [1.1, 'guard']), dir: dirs([0, 0, -1, .2], [.3, 0, .6, -.8], [.46, 0, 1, 0], [.55, 0, .3, 1], [.62, 0, -.7, .7], [.85, 0, -.7, .7], [1.1, 0, -1, 0]), on: [.54, .7] }],
       special: { name: 'Gas man’s clang', cd: 9, dur: 1.35, kind: 'clang', at: [.34, .7, 1.06], range: 5.5, dmg: 1.6, push: 1.5, stun: 'anbouba', hold: 2.4, pose: keys([0, 'stand'], [.22, 'lHold'], [.34, 'lBang'], [.56, 'lHold'], [.70, 'lBang'], [.92, 'lHold'], [1.06, 'lBang'], [1.35, 'stand']), dir: dirs([0, 0, -1, 0], [1.35, 0, -1, 0]) },
-      stats: { Damage: 'combo 2.2 / 2.4 / 3.8', Reach: '1.4 m, slam shock 1.6 m', Knockdown: 'overhead slam', Move: 'heavy swings, slam', Special: 'Clang stun 5.5 m (9 s)' } },
+      stats: { Damage: 'combo 2.2 / 2.4 / 3.8', Reach: '1.4 m, slam shock 1.6 m', Knockdown: 'overhead slam', Move: 'slow slams, shrugs off jabs', Special: 'Clang stun 5.5 m (9 s)' } },
     { id: 'duster', en: 'Feather Lance', ar: 'رمح المنفضة', price: 300, blurb: 'A long bamboo lance under all those feathers. Fences from a distance; the feather storm leaves them helpless.', scale: 1.25, axis: 'y', seg: [0, .66], rad: .09, orient: E(-.5, 0, -.3),
       carry: arm('R', .42, -.9, .1, -.02, .25, 1, 1), stow: { bone: 'spine01', p: [.13, 1.13, -.19], q: E(0, 0, .6) },
-      combo: [jabM(.4, .16, { dist: 1.25, dmg: 1.2, push: 2.2 }), fore(.48, .2, { dist: 1.15, dmg: 1.3, push: 2 }),
-        { dur: .74, next: .66, kind: 'melee', dist: 1.3, dmg: 1.4, push: 4.5, again: .18, pose: keys([0, 'guard'], [.1, 'cock'], [.22, 'thrust'], [.32, 'cock'], [.44, 'thrust'], [.54, 'thrust'], [.74, 'guard']), dir: dirs([0, 0, .1, 1], [.74, 0, .1, 1]), on: [.18, .52] }],
+      combo: [jabM(.4, .16, { dist: 1.25, dmg: 1.4, push: 2.2 }), fore(.48, .2, { dist: 1.15, dmg: 1.6, push: 2 }),
+        { dur: .74, next: .66, kind: 'melee', dist: 1.3, dmg: 1.8, push: 4.5, again: .18, pose: keys([0, 'guard'], [.1, 'cock'], [.22, 'thrust'], [.32, 'cock'], [.44, 'thrust'], [.54, 'thrust'], [.74, 'guard']), dir: dirs([0, 0, .1, 1], [.74, 0, .1, 1]), on: [.18, .52] }],
       special: { name: 'Feather storm', cd: 6, dur: 1.5, kind: 'stream', from: .24, to: 1.3, range: 4, arc: .7, dmg: 1.6, push: .5, stun: 'duster', hold: 2.4, pose: keys([0, 'stand'], [.2, 'thrust'], [1.25, 'thrust'], [1.5, 'stand']), dir: dirs([0, 0, .15, 1], [1.5, 0, .15, 1]), wiggle: true },
-      stats: { Damage: 'combo 1.2 / 1.3 / 1.4 x2', Reach: '1.7 m', Knockdown: 'no', Move: 'lunges and slashes', Special: 'Feather storm 4 m (6 s)' } }
+      stats: { Damage: 'combo 1.4 / 1.6 / 1.8 x2', Reach: '1.7 m', Knockdown: 'no', Move: 'lunges and slashes', Special: 'Feather storm 4 m (6 s)' } }
   ];
   const DEF = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
+  // fairness against machines that fight back. light: like a jab, it cannot stop a blow already landing, and bounces off the heavy one.
+  // armor: a light blow does not break the swing (a heavy one still floors him)
+  for (const [id, list] of Object.entries({ shibshib: [0, 1], koshari: [0, 1], flit: [0, 1], mizmar: [0, 1], duster: [0, 1] })) for (const i of list) DEF[id].combo[i].light = true;
+  // a special is a committed move too: only a heavy blow breaks it. rate: how fast a swing plays
+  for (const m of [...DEF.anbouba.combo, ...DEF.nabbout.combo, DEF.mizmar.combo[2], DEF.duster.combo[2], ...WEAPONS.map(w => w.special)]) m.armor = true;
+  for (const [id, rate] of [['nabbout', 1.3], ['anbouba', 1.12], ['flit', 1.15], ['mizmar', 1.1], ['duster', 1.1]]) for (const m of DEF[id].combo) m.rate = rate;
   const pumpAt = t => .5 - .5 * cos(TAU * cl((t - .22) / 1.04) * 4);
 
   // ---- where a handle sits in his hand (bone rest frame = hero frame)
@@ -198,8 +205,11 @@ export async function make(ctx) {
     const heavy = b.type === 'crusher', stunned = b.state === 'stunned';
     let dmg = dmg0 * (st.foePower > 0 ? 2 : 1); const hp = b.hp, stun = b.stun; if (b.hp !== undefined) b.hp = 99;
     if (at) ctx.burst(at, ko ? 30 : 16, ko ? 7 : 4.5);
+    const light = !!m.light && !ko && !(st.foePower > 0);
+    const was = light && b.atk && (b.state === 'strike' || b.state === 'wind' && b.t > ATTACKS[b.atk].wind - .2) ? { state: b.state, atk: b.atk, t: b.t, from: b.from, ft: b.ft, fd: b.fd } : null;
     crew.hit(b, { push, up, ko: ko && (!heavy || stunned || dmg0 >= 2.5), side: m.side || 0, limb: 'weapon' }, yaw);
-    if (hp !== undefined) { if (heavy && !stunned) { dmg *= .8; b.stun = (stun || 0) + dmg; if (b.stun >= 7.5 && hp - dmg > 0) { b.stun = 0; b.atk = null; b.state = 'stunned'; b.t = 0; b.from = b.pose; b.ft = 0; b.fd = .2; } } b.hp = hp - dmg; if (b.hp <= 0 && b.state !== 'down') crew.knockDown?.(b, push * .5, 2, yaw); }
+    if (was && b.state !== 'down') Object.assign(b, was);
+    if (hp !== undefined) { if (heavy && !stunned) { dmg *= light ? .5 : .7; b.stun = (stun || 0) + dmg * (light ? 1 : 1.2); if (b.stun >= 7.5 && hp - dmg > 0) { b.stun = 0; b.atk = null; b.state = 'stunned'; b.t = 0; b.from = b.pose; b.ft = 0; b.fd = .2; } } b.hp = hp - dmg; if (b.hp <= 0 && b.state !== 'down') crew.knockDown?.(b, push * .5, 2, yaw); }
     own = true; ctx.emit('hit', { x: b.p.x, y: (b.base || 0) + 1.3, z: b.p.z, ko }); own = false;
     st.hits = (st.hits || 0) + 1; st.combo = (st.combo || 0) + 1; st.comboT = 2.4; st.stop = ko ? .09 : .05; st.shake = max(st.shake, ko ? .6 : .28);
     splash(at || pa.set(b.p.x, (b.base || 0) + 1.3, b.p.z));
@@ -207,8 +217,9 @@ export async function make(ctx) {
     // the comic moment, on finishers and specials; he cannot be held over and over
     const kind = o.stun ?? m.stun; if (!kind) return;
     const free = clock >= (held.get(b) || 0), dur = m.hold || 1.4, down = b.state === 'down' || b.state === 'dead';
-    gag(b, kind, down ? max(2, dur) : dur, free);
-    if (free && !down && b.state !== undefined && b.state !== 'stunned') { b.atk = null; b.from = b.pose; b.ft = 0; b.fd = .15; b.state = 'hurt'; b.t = 0; b.hurtFor = dur; b.cool = dur + .4; held.set(b, clock + dur + 3); }
+    gag(b, kind, down ? max(2, dur) : min(dur, 1.3), free);
+    // the heavy one is never held by a gag, only by being stunned
+    if (free && !down && !heavy && b.state !== undefined && b.state !== 'stunned') { b.atk = null; b.from = b.pose; b.ft = 0; b.fd = .15; b.state = 'hurt'; b.t = 0; b.hurtFor = min(dur, 1.3); b.cool = min(dur, 1.3) + .2; held.set(b, clock + dur + 4); }
   }
   const splash = p => { const id = cur?.id; if (id === 'nabbout') debris(F.star, p, 3, 2.4, { g: 5, flat: 1, life: .6, s: .7 }); else if (id === 'koshari') debris(F.grain, p, 12, 2.4); else if (id === 'flit') debris(F.molo, p, 7, 2.2, { s: .5 }); else if (id === 'mizmar') debris(F.note, p, 3, 1.8, { g: -.4, color: 0xffd23a, flat: 1 }); else if (id === 'duster') debris(F.fluff, p, 6, 1.6, { s: .4, g: 2, drag: 2, color: 0xc9761b }); else debris(F.star, p, 3, 2, { g: 5, flat: 1, life: .6 }); };
 
@@ -255,6 +266,13 @@ export async function make(ctx) {
       if (k % 8 === 0) { ringAt(bell, 0xffd36a, 2.6, .5); boom('swing', { rate: .7 + .1 * (k % 4), g: .6 }); } }
   };
 
+  // ---- being struck in mid swing: it staggers and floors him exactly as when bare handed (the other side only does that in its own modes)
+  const strike0 = crew.strikeHero;
+  if (strike0) crew.strikeHero = (A, ...rest) => {
+    if (!act || st.mode !== 'weapon' || act.move.armor && !A.heavy) return strike0(A, ...rest);
+    st.mode = 'fight'; const r = strike0(A, ...rest); if (st.mode === 'fight') st.mode = 'weapon'; return r;
+  };
+
   // ---- attacking
   const busy = () => st.riding || st.mode === 'special' || globalThis.KH_SHOP?.open;
   const can = () => cur && !busy() && ['ground', 'crouch', 'fight', 'weapon', 'air'].includes(st.mode);
@@ -277,7 +295,7 @@ export async function make(ctx) {
     ready[cur.id] = clock + cur.special.cd; chain = 0; begin(cur.special, -1, air);
   }
   function advance(dt) {
-    const a = act, m = a.move; a.t += dt;
+    const a = act, m = a.move; a.t += dt * (m.rate || 1);
     if (m.at) while (a.k < m.at.length && a.t >= m.at[a.k]) { if (m.kind === 'shot') shoot(m); else AT[m.kind](m, a.k); a.k++; }
     if (m.from !== undefined && a.t > m.from && a.t < m.to) { const k = (a.t - m.from) * 20 | 0; if (k >= a.tick) { a.tick = k + 1; STREAM[m.kind](m, k); } }
     if (m.shock && !a.shocked && a.t >= m.on[0] + .08) { a.shocked = true; const tip = samples()[N - 1], at = V(tip.x, st.base + .06, tip.z); ringAt(at, 0xffb347, m.shock * 1.7, .45, true); ctx.puff(at.x, at.z, 34, 2, .2); st.shake = max(st.shake, .8); boom('boom', { rate: 1.15 });
@@ -289,7 +307,7 @@ export async function make(ctx) {
     if (!act || !cur) { ctx.go('ground', .2); return P.stand; }
     const a = act, m = a.move; advance(dt);
     let want = 0; const t = a.aim, hitAt = m.on?.[0] ?? m.at?.[0] ?? .2;
-    if (t && m.dist && a.t < (m.on?.[1] ?? hitAt) && open(t)) { const dx = t.p.x - st.x, dz = t.p.z - st.z; st.yaw += wrap(atan2(dx, dz) - st.yaw) * (1 - exp(-dt * 22)); want = cl((hypot(dx, dz) - m.dist) / max(.07, hitAt - a.t), -3, m.travel || 13); }
+    if (t && m.dist && a.t < (m.on?.[1] ?? hitAt) && open(t)) { const dx = t.p.x - st.x, dz = t.p.z - st.z; st.yaw += wrap(atan2(dx, dz) - st.yaw) * (1 - exp(-dt * 22)); want = cl((hypot(dx, dz) - m.dist) * (m.rate || 1) / max(.07, hitAt - a.t), -3, m.travel || 13); }
     const k = 1 - exp(-dt * 20); st.vx += (sin(st.yaw) * want - st.vx) * k; st.vz += (cos(st.yaw) * want - st.vz) * k; st.combat = 3;
     const out = m.pose(a.t);
     if (a.queued && a.t >= m.next && a.i >= 0) { const i = (a.i + 1) % 3; st.from = { ...st.cur }; begin(cur.combo[i], i, false); st.ft = 0; st.fd = .07; st.t = 0; return st.cur; }

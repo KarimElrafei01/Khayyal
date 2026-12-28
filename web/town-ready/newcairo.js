@@ -56,7 +56,7 @@ export async function makeNewCairo(opts = {}) {
     if (palms.length) for (const [parent, isFar, key] of [[near, false, 'nearTris'], [far, true, 'farTris']]) { const im = instanceRoyal(ROYAL, palms, parent, isFar); im.name = 'newcairo-palm'; stats[key] += im.geometry.index.count / 3 * palms.length; if (!isFar) stats.palmTris = (stats.palmTris || 0) + im.geometry.index.count / 3 * palms.length; for (const p of palms) box.expandByPoint(new THREE.Vector3(p.x, p.y, p.z)); }
     stats.palms += palms.length; c.near = c.far = null; c.jobs = null;
     if (box.isEmpty()) return;
-    group.add(near, far); chunks.push({ x0: box.min.x, x1: box.max.x, z0: box.min.z, z1: box.max.z, near, far }); stats.chunks = chunks.length;
+    group.add(near, far); group.userData.warm?.(near); chunks.push({ x0: box.min.x, x1: box.max.x, z0: box.min.z, z1: box.max.z, near, far }); stats.chunks = chunks.length;
   }
   const little = [];
   // a slice of building, nearest chunk first; true while something is left

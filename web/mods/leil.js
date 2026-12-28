@@ -42,7 +42,7 @@ export async function init(ctx) {
     box.append(face, panel); document.body.append(box);
   }
   if (ramadan) { barR = ctx.button?.('ramadan', 'Y', 'Ramadan', down => { if (down) setRamadan(!clock.ramadan); }); barR?.setAttribute('aria-pressed', false); }
-  if (ramadan && !ctx.TEST) await ramadan.prepare();
+  // Ramadan is built the first time it is switched on, not at every load: most visits never press Y (saves seconds of loading and the memory)
   if (QS.has('ramadan')) { setRamadan(true); await ramadan?.ready(); }
   const paint = () => { if (!face) return; const m = Math.floor(clock.hour * 60 / 5) * 5, s = String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); if (s !== shown) { shown = s; face.txt.textContent = s; face.dot.className = clock.hour >= 18.6 || clock.hour < 5.6 ? 'n' : ''; } };
   return {

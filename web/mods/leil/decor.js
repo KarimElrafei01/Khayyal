@@ -4,9 +4,13 @@
 import * as THREE from 'three';
 import { canvas } from './ramadan-kit.js';
 import { loadFanoos, loadModel, Field, halos, DESIGNS } from './fanoos.js';
+import { khayameyaTexture } from './khayameya.js';
+import { cloud } from './lights.js';
+import { makeGreat, GIANT } from './great.js';
+import { loadOldCairo, dressOldCairo } from './oldcairo.js';
 
 const { sin, cos, PI, min, max, abs, floor, round, hypot } = Math, TAU = PI * 2;
-export const GIANT = { x: 0, z: -99, y: 15.0, size: 7.6, mast: 10.8, tall: 1.22 };
+export { GIANT };
 const smooth = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // streets: axis the street runs along, centre line, from, to, how it is dressed, gap between strings, their height
@@ -20,6 +24,8 @@ const STREETS = [
   { id: 'oldmain', axis: 'z', c: 78.5, a: -96, b: 34, style: 'old', gap: 6.5, y: 5.3 },
   { id: 'oldA', axis: 'x', c: -78, a: 86, b: 148, style: 'old', gap: 7, y: 5.0 },
   { id: 'oldB', axis: 'x', c: -41, a: 86, b: 136, style: 'old', gap: 7, y: 5.0 },
+  { id: 'old2', axis: 'z', c: 116, a: -96, b: 34, style: 'old', gap: 7, y: 5.1 },
+  { id: 'oldC', axis: 'x', c: 0, a: 86, b: 148, style: 'old', gap: 7, y: 5.0 },
   ...[-73, -35, 0, 40, 78, 116].map((c, i) => ({ id: 'brick' + i, axis: 'z', c, a: 150, b: 218, style: 'brick', gap: 6.5, y: 4.9 })),
   { id: 'brickX', axis: 'x', c: 186, a: -108, b: 144, style: 'brick', gap: 8, y: 4.9 },
 ];
@@ -67,7 +73,7 @@ export async function make(ctx, clock, opts = {}) {
   ];
 
   async function build() {
-    const [kit, giantModel, crescentM, starM, bracketM, mastM, standM] = await Promise.all([loadFanoos(), loadModel('fanoos-giant', 8), loadModel('decor-crescent'), loadModel('decor-star'), loadModel('decor-bracket'), loadModel('decor-mast'), loadModel('decor-stand')]);
+    const [kit, giantModel, crescentM, starM, bracketM, standM, oldAssets] = await Promise.all([loadFanoos(), loadModel('fanoos-giant', 8), loadModel('decor-crescent'), loadModel('decor-star'), loadModel('decor-bracket'), loadModel('decor-stand'), loadOldCairo()]);
     let seed = 3; const Rn = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[floor(Rn() * a.length)];
     const group = new THREE.Group(); group.name = 'ramadan-decor'; group.visible = false; S.add(group);
     const tick = { value: 0 }, col = new THREE.Color(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
@@ -84,6 +90,8 @@ export async function make(ctx, clock, opts = {}) {
     const tinselMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .28, metalness: .75, side: THREE.DoubleSide }), 'kh-tinsel', '.075');
     const cloth = clothTexture();
     const clothMat = sway(new THREE.MeshStandardMaterial({ map: cloth, roughness: .93, side: THREE.DoubleSide, alphaTest: .5 }), 'kh-khayameya', '.07');
+    const tentCloth = khayameyaTexture(), tentMat = sway(new THREE.MeshStandardMaterial({ map: tentCloth, roughness: .93, side: THREE.DoubleSide, alphaTest: .5 }), 'kh-khayameya', '.05');
+    const lights = cloud(), mosqueLights = cloud();
     const cordMat = new THREE.LineBasicMaterial({ color: 0x2a241c }), bulbMat = new THREE.MeshBasicMaterial(), bulbGeo = new THREE.IcosahedronGeometry(.036, 1);
 
     // ---------- one bundle per street, so the ones out of sight are skipped
@@ -155,7 +163,8 @@ export async function make(ctx, clock, opts = {}) {
         // ramadan.js runs cords across here at 6.4 m every 8.2 m; our lanterns take the places of its plain ones
         if (mainLanterns) for (let z = -80, i = 0; z <= 84; z += 8.2, i++) {
           const a = V(-9.4, 6.4, z + (i % 2 ? 1.2 : -1.2)), b = V(9.4, 6.4, z - (i % 2 ? 1.2 : -1.2)), pt = along(a, b, .7);
-          for (const [t, size] of [[.2, 1.25], [.5, 1.85], [.8, 1.25]]) if (t !== .5 || z > -36) hangOn(Z, pt(t), .15, size, DESIGNS[(i + round(t * 7)) % 5]);
+          // (none dead in the middle: that is the line of sight to the great lantern)
+          for (const [t, size] of [[.14, 1.25], [i % 2 ? .22 : .78, 1.25], [.86, 1.25]]) if (size && (t === .14 || t === .86 || z > -36)) hangOn(Z, pt(t), .15, size, DESIGNS[(i + round(t * 7)) % 5]);
           // a second rope halfway to the next string, lanterns towards the sides
           const c = V(-9.4, 6.2, z + 4.1), d = V(9.4, 6.2, z + 4.1), p2 = along(c, d, .55); string(Z, c, d, .55, 'bulbs');
           for (const [t, size] of [[.1, .9], [.3, 1.1], [.7, 1.1], [.9, .9]]) if (z > -36 || abs(t - .5) > .3) hangOn(Z, p2(t), .12, size, DESIGNS[(i + round(t * 10)) % 5], { glow: t === .3 || t === .7 });
@@ -214,19 +223,13 @@ export async function make(ctx, clock, opts = {}) {
     // ---------- lanterns on stands at the gate, the mall, the cafes, the square and the river walk
     const standing = zone('stands');
     for (const [x, z, size, design] of STANDS) stand(standing, x, z, size, design, 2.5);
-    // ---------- the great lantern between two columns, with bulb ropes running from their heads
-    const giantZone = zone('great'), giant = new THREE.Group(); giant.name = 'great-fanoos'; giant.position.set(GIANT.x, GIANT.y, GIANT.z); group.add(giant);
-    const swing = new THREE.Group(); giant.add(swing);
-    for (const { geo, mat } of giantModel) { const m = new THREE.Mesh(geo, mat); m.scale.setScalar(GIANT.size); m.position.y = -.97 * GIANT.size; m.castShadow = false; m.name = 'great-fanoos'; swing.add(m); }
-    const masts = [];
-    for (const side of [-1, 1]) {
-      const x = GIANT.x + side * GIANT.mast, y = floorAt(x, GIANT.z); masts.push(at(x, y, GIANT.z).clone().scale(V(1, GIANT.tall, 1))); allBoxes.push({ x0: x - .46, x1: x + .46, y0: y, y1: y + 16.6, z0: GIANT.z - .46, z1: GIANT.z + .46 }); circles.push({ x, z: GIANT.z, r: .46 });
-      const top = V(x, y + 16.35, GIANT.z), hook = V(GIANT.x, GIANT.y, GIANT.z);
-      string(giantZone, top, hook, .35, 'bulbs'); cord(giantZone, V(x, y + 16.6, GIANT.z), V(GIANT.x, GIANT.y + .02, GIANT.z));
-      for (const dz of [-9, 9]) { const foot = V(x - side * 1.0, 5.6, GIANT.z + dz); string(giantZone, top.clone().setY(y + 10), foot, .8, 'bulbs'); cord(giantZone, foot, V(foot.x, y, foot.z)); string(giantZone, top.clone().setY(y + 7), V(foot.x, 4.2, foot.z), .5, 'flags');
-        allBoxes.push({ x0: foot.x - .06, x1: foot.x + .06, y0: y, y1: 5.6, z0: foot.z - .06, z1: foot.z + .06 }); posts.push([foot.x, y, foot.z, 5.6 / 4.6]); }
-      for (const [dy, size] of [[10.8, 1.5], [7.4, 1.2]]) { cord(giantZone, V(x, y + dy, GIANT.z), V(x - side * .8, y + dy, GIANT.z)); hangOn(giantZone, V(x - side * .8, y + dy, GIANT.z), .1, size, dy > 9 ? 'burg' : 'mokhammas'); }
-    }
+    // ---------- the great lantern between two masts
+    const giantZone = zone('great'), great = makeGreat({ group, model: giantModel, crescent: crescentM, lights, cloth: tentMat, floorAt, string, cord, hangOn, at, Z: giantZone, allBoxes, circles, posts });
+    // ---------- Old Cairo: tent cloth, greetings, the mosque in bulbs, carts (its zones hold tent cloth, the others the banners' picture)
+    const tentZones = new Set(), tentZone = id => { let z = zones.find(z => z.id === id); if (!z) { z = zone(id); tentZones.add(z); } return z; };
+    const oldCairo = dressOldCairo({ assets: oldAssets, ctx, clothMat: tentMat, zone: tentZone, cord, hangOn, lantern, stand, at, wallAt: wall, floorAt, warm, allBoxes, circles, lights: mosqueLights });
+    group.add(oldCairo.group);
+    const greatCloud = lights.mesh('great-lights'), oldCloud = mosqueLights.mesh('oldcairo-lights'); group.add(greatCloud, oldCloud);
 
     // ---------- turn the bundles into meshes
     const geo = (buf, attrs) => { const g = new THREE.BufferGeometry(); buf.forEach((a, i) => g.setAttribute(attrs[i][0], new THREE.Float32BufferAttribute(a, attrs[i][1]))); g.computeVertexNormals(); g.computeBoundingSphere(); return g; };
@@ -237,32 +240,30 @@ export async function make(ctx, clock, opts = {}) {
       if (Z.cord.length) { const c = new THREE.BufferGeometry(); c.setAttribute('position', new THREE.Float32BufferAttribute(Z.cord, 3)); g.add(new THREE.LineSegments(c, cordMat)); }
       if (Z.paper[0].length) g.add(new THREE.Mesh(geo(Z.paper, [['position', 3], ['color', 3], ['aSway', 1]]), paperMat));
       if (Z.tinsel[0].length) g.add(new THREE.Mesh(geo(Z.tinsel, [['position', 3], ['color', 3], ['aSway', 1]]), tinselMat));
-      if (Z.cloth[0].length) g.add(new THREE.Mesh(geo(Z.cloth, [['position', 3], ['uv', 2], ['aSway', 1]]), clothMat));
+      if (Z.cloth[0].length) g.add(new THREE.Mesh(geo(Z.cloth, [['position', 3], ['uv', 2], ['aSway', 1]]), tentZones.has(Z) ? tentMat : clothMat));
       if (Z.bulbs.length) { const m = new THREE.InstancedMesh(bulbGeo, bulbMat, Z.bulbs.length); Z.bulbs.forEach(([x, y, z, c], i) => { m.setMatrixAt(i, at(x, y, z)); m.setColorAt(i, col.set(c)); }); m.computeBoundingSphere(); g.add(m); }
       for (const [k, list] of Object.entries(Z.frames)) if (list.length) instanced(g, frameModels[k], list);
       Z.box.getCenter(pv); Z.c = pv.clone(); Z.r = Z.box.getSize(sv).length() / 2;
     }
-    instanced(giantZone.group, mastM, masts);
     { const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(.05, .075, 4.6, 10), new THREE.MeshStandardMaterial({ color: 0x1b2b26, roughness: .45, metalness: .65 }), posts.length); posts.forEach(([x, y, z, k = 1], i) => m.setMatrixAt(i, M.compose(pv.set(x, y + 2.3 * k, z), q.identity(), sv.set(1, k, 1)))); m.computeBoundingSphere(); group.add(m); }
     // glows of the frames and of the great lantern
     const hp = [], hc = [], hs = [];
     const glow = (x, y, z, c, s) => { hp.push(x, y, z); hc.push(...c); hs.push(s); };
     for (const Z of zones) for (const k of ['crescent', 'star']) for (const m of Z.frames[k]) { const p = V(0, 0, 0).setFromMatrixPosition(m); glow(p.x, p.y, p.z, [.9, .6, .22], 2.0); }
     const frameHalo = halos(new Float32Array(hp), new Float32Array(hc), new Float32Array(hs)); group.add(frameHalo);
-    const great = halos(new Float32Array([GIANT.x, GIANT.y - 4.8, GIANT.z, GIANT.x, GIANT.y - 3, GIANT.z]), new Float32Array([.75, .45, .18, .6, .4, .2]), new Float32Array([18, 8]), 360); group.add(great);
 
     const field = new Field(group, kit, lamps);
     // ---------- light on the ground, through the city's lamp map (no real lights)
-    const lampList = [[GIANT.x, GIANT.z, 19, .66, .42, .18, 0], ...warm];
+    const lampList = [[GIANT.x, GIANT.z, 26, .7, .45, .19, 0], ...warm];
     let n = 0; for (const l of lamps) if (l.size >= .8 || n++ % 3 === 0) lampList.push([l.x, l.z, 2.4 + l.size * 1.8, .24, .14, .05, max(0, l.y - 5.5)]);
 
     // ---------- send everything to the graphics chip before it is first seen
-    for (const t of [cloth, kit.paint, kit.flame, kit.wear]) R.initTexture(t);
+    for (const t of [cloth, tentCloth, oldCairo.sign, kit.paint, kit.flame, kit.wear]) R.initTexture(t);
     const all = []; group.traverse(o => { if (o.geometry) all.push(o); });
     const was = all.map(o => [o.visible, o.count]); for (const o of all) { o.visible = true; if (o.count === 0) o.count = 1; }
     group.visible = true; try { await R.compileAsync(group, cam, S); } catch (err) { console.warn('decor: compile', err.message); } group.visible = on;
     all.forEach((o, i) => { o.visible = was[i][0]; if (was[i][1] !== undefined) o.count = was[i][1]; });
-    return { warmup: all.slice(), warming: [], group, zones, field, kit, swing, great, frameHalo, lampList, tick, bulbMat, lamps, posts };
+    return { warmup: all.slice(), warming: [], group, zones, field, kit, great, oldCairo, greatCloud, oldCloud, frameHalo, lampList, tick, bulbMat, lamps, posts };
   }
 
   const lampsOn = v => { if (!built) return; const L = built.lampList; if (v) { if (!lampsExtra.includes(L[0])) lampsExtra.push(...L); } else for (const e of L) { const i = lampsExtra.indexOf(e); if (i >= 0) lampsExtra.splice(i, 1); } };
@@ -286,14 +287,16 @@ export async function make(ctx, clock, opts = {}) {
       for (const [o, culled, vis, count] of B.warming.splice(0)) { o.frustumCulled = culled; o.visible = vis; if (count !== undefined) o.count = count; }
       for (const Z of B.zones) Z.group.visible = Z.id === 'great' || hypot(Z.c.x - c.x, Z.c.z - c.z) - Z.r < 170;
       B.field.update(cam, t);
-      B.swing.rotation.z = .014 * sin(t * .62); B.swing.rotation.x = .010 * sin(t * .47 + 1); B.swing.rotation.y = .12 * sin(t * .11);
       const lit = min(1, smooth(.02, .5, night) + smooth(16.8, 18.2, h) * (1 - smooth(18.2, 19, h)) * .6);
+      B.great.update(t, lit);
       B.kit.glass.emissiveIntensity = .14 + lit * .95;
       B.bulbMat.color.setScalar(.5 + lit * 1.2);
       R.getDrawingBufferSize(size);
+      for (const p of [B.greatCloud, B.great.bulbs, B.oldCloud]) { p.material.uniforms.k.value = .34 + lit * .9; p.material.uniforms.h.value = size.y; }
+      B.oldCloud.visible = hypot(98 - c.x, -30 - c.z) < 330;
       // send a few shapes a frame: each is drawn once, out of view or not
       for (const o of B.warmup.splice(0, 3)) { B.warming.push([o, o.frustumCulled, o.visible, o.count]); o.frustumCulled = false; o.visible = true; o.parent.visible = true; if (o.count === 0) { o.setMatrixAt(0, ZERO); o.instanceMatrix.needsUpdate = true; o.count = 1; } }
-      for (const [p, k] of [[B.field.halo, .6], [B.frameHalo, .6], [B.great, .6]]) { p.material.uniforms.k.value = k * lit; p.material.uniforms.h.value = size.y; p.visible = lit > .02; }
+      for (const [p, k] of [[B.field.halo, .6], [B.frameHalo, .6], [B.great.glow, .6]]) { p.material.uniforms.k.value = k * lit; p.material.uniforms.h.value = size.y; p.visible = lit > .02; }
     },
     key() { return false; },
     reset() {},

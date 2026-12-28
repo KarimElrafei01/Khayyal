@@ -22,6 +22,15 @@ export function makeWorld(city, st) {
   const ledge = (x0, x1, z0, z1, y, step) => ledges.add({ x0, x1, z0, z1, y, step }, x0, x1, z0, z1);
   // the four vertical faces of a box: [outward normal, start, along, length]
   const faces = b => ({ '+x': [1, 0, b.x1, b.z0, 0, 1, b.z1 - b.z0], '-x': [-1, 0, b.x0, b.z0, 0, 1, b.z1 - b.z0], '+z': [0, 1, b.x0, b.z1, 1, 0, b.x1 - b.x0], '-z': [0, -1, b.x0, b.z0, 1, 0, b.x1 - b.x0] });
+  // a box that is no city lot: grips up its walls if tall, else its top can be landed on
+  function other(b, low = 2) {
+    if (b.y1 >= 5 && b.x1 - b.x0 > .8 && b.z1 - b.z0 > .8) {
+      for (const [nx, nz, x, z, ax, az, len] of Object.values(faces(b))) for (let u = .4; u <= len; u += 2.4) anchor(x + ax * u + nx * .3, b.y1 - .2, z + az * u + nz * .3, 'edge');
+      // New Cairo's buildings are not lots: give their walls a grip on every floor too
+      if (b.x0 > 181 && b.y1 > 10 && b.y0 < low && (b.x0 > 296 || b.z1 < -36)) for (const [nx, nz, x, z, ax, az, len] of Object.values(faces(b))) if (len >= 4) for (let u = 1.2; u <= len - 1.2; u += 2.4) for (let y = 7.6; y < b.y1 - 1.6; y += 3.3) anchor(x + ax * u + nx * .3, y, z + az * u + nz * .3, 'edge');
+      if (city.town && b.x1 - b.x0 > .9 && b.z1 - b.z0 > .9) for (const [nx, nz, x, z, ax, az, len] of Object.values(faces(b))) for (let u = .5; u < len; u += 1.8) if (!inside(x + ax * u + nx * .6, b.y1 + .1, z + az * u + nz * .6)) perch(x + ax * u - nx * .25, b.y1, z + az * u - nz * .25, nx, nz, 'roof');
+    } else if (b.y1 >= 1.9 && b.y1 <= 7 && b.x1 - b.x0 >= .9 && b.z1 - b.z0 >= .9) perch((b.x0 + b.x1) / 2, b.y1, (b.z0 + b.z1) / 2, 0, 0, 'top');
+  }
   for (const b of city.boxes) {
     const l = lots.get(b);
     if (l) {
@@ -39,12 +48,7 @@ export function makeWorld(city, st) {
         // the parapet can be stood on; inside it is the roof deck
         if (l.style !== 'mosque') { const ex = x + ax * len, ez = z + az * len; ledge(Math.min(x, ex) - (nx > 0 ? .45 : nx < 0 ? .1 : 0), Math.max(x, ex) + (nx > 0 ? .1 : nx < 0 ? .45 : 0), Math.min(z, ez) - (nz > 0 ? .45 : nz < 0 ? .1 : 0), Math.max(z, ez) + (nz > 0 ? .1 : nz < 0 ? .45 : 0), H, 1.05); }
       }
-    } else if (b.y1 >= 5 && b.x1 - b.x0 > .8 && b.z1 - b.z0 > .8) {
-      for (const [nx, nz, x, z, ax, az, len] of Object.values(faces(b))) for (let u = .4; u <= len; u += 2.4) anchor(x + ax * u + nx * .3, b.y1 - .2, z + az * u + nz * .3, 'edge');
-      // New Cairo's buildings are not lots: give their walls a grip on every floor too
-      if (b.x0 > 181 && b.y1 > 10 && b.y0 < 2 && (b.x0 > 296 || b.z1 < -36)) for (const [nx, nz, x, z, ax, az, len] of Object.values(faces(b))) if (len >= 4) for (let u = 1.2; u <= len - 1.2; u += 2.4) for (let y = 7.6; y < b.y1 - 1.6; y += 3.3) anchor(x + ax * u + nx * .3, y, z + az * u + nz * .3, 'edge');
-      if (city.town && b.x1 - b.x0 > .9 && b.z1 - b.z0 > .9) for (const [nx, nz, x, z, ax, az, len] of Object.values(faces(b))) for (let u = .5; u < len; u += 1.8) if (!inside(x + ax * u + nx * .6, b.y1 + .1, z + az * u + nz * .6)) perch(x + ax * u - nx * .25, b.y1, z + az * u - nz * .25, nx, nz, 'roof');
-    } else if (b.y1 >= 1.9 && b.y1 <= 7 && b.x1 - b.x0 >= .9 && b.z1 - b.z0 >= .9) perch((b.x0 + b.x1) / 2, b.y1, (b.z0 + b.z1) / 2, 0, 0, 'top');
+    } else other(b);
   }
   // balconies are instanced pieces: read their places back out of the building meshes
   const meshes = city.parts.buildings?.meshes || [], seen = new Set();
@@ -72,5 +76,7 @@ export function makeWorld(city, st) {
     for (const L of ledges.at(x, z)) if (L.y > f && x > L.x0 - .05 && x < L.x1 + .05 && z > L.z0 - .05 && z < L.z1 + .05 && L.y <= y + (st.mode === 'ground' ? L.step : .14)) { f = L.y; city.on = null; }
     return f;
   };
-  return { boxes, anchors, perches, inside, counts };
+  // for places a later mod builds (the university): all the boxes go in first, so that faces between them get no grip
+  const add = list => { for (const b of list) boxes.add(b, b.x0, b.x1, b.z0, b.z1); for (const b of list) other(b, 5); };
+  return { boxes, anchors, perches, inside, counts, add };
 }

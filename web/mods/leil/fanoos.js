@@ -100,7 +100,7 @@ export class Field {
     this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.pm);
     const counts = new Map(), c = cam.position;
     for (const l of this.list) {
-      const d = hypot(l.x - c.x, l.y - l.size * .5 - c.y, l.z - c.z) / max(1, l.size * .9);
+      const d = hypot(l.x - c.x, l.y - l.size * .5 - c.y, l.z - c.z) / max(1, l.size * .9) * (l.lod || 1); // (lod above 1: the simpler shape sooner, for small ones on the carts)
       // a lantern keeps its level until it is clearly past the line, so nothing flips back and forth
       let k = 0; while (k < 3 && d > DIST[k] * (k < l.level ? .88 : k === l.level ? 1.08 : 1)) k++; l.level = k;
       // one that would sit on the lens (mid jump or swing) is left out

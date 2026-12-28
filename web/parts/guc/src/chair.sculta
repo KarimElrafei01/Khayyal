@@ -1,0 +1,9 @@
+# stacking aluminium bistro chair of the Platform: slatted seat and back, round tube frame, curved arms; front is -y
+def _alu(m) = m | mat("metal_0", color=(0.78,0.80,0.82), metallic=0.9, roughness=0.32)
+def _tube(a, b, r) = cyl(r, hypot(hypot(b[0]-a[0], b[1]-a[1]), b[2]-a[2]), segs=6, at=((a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2), rot=(0, atan2(hypot(b[0]-a[0], b[1]-a[1]), b[2]-a[2])*180/pi, atan2(b[1]-a[1], b[0]-a[0])*180/pi))
+_legs = union([_tube((s*0.25,-0.25,0), (s*0.22,-0.21,0.45), 0.016) for s in [-1,1]] + [_tube((s*0.25,0.29,0), (s*0.22,0.21,0.45), 0.016) for s in [-1,1]] + [_tube((s*0.22,0.21,0.45), (s*0.21,0.27,0.86), 0.016) for s in [-1,1]] + [_tube((s*0.245,-0.22,0.43), (s*0.255,-0.20,0.66), 0.015) for s in [-1,1]] + [_tube((s*0.255,-0.20,0.66), (s*0.255,0.06,0.68), 0.017) for s in [-1,1]] + [_tube((s*0.255,0.06,0.68), (s*0.215,0.245,0.66), 0.017) for s in [-1,1]])
+frame = _alu(_legs)
+top = _alu(_tube((-0.215,0.27,0.86), (0.215,0.27,0.86), 0.022))
+seat = _alu(union([box(0.45, 0.064, 0.018, at=(0, -0.2+k*0.084, 0.45)) for k in range(6)]))
+rim = _alu(union([box(0.022, 0.48, 0.034, at=(s*0.225, 0.01, 0.438)) for s in [-1,1]]))
+back = _alu(union([box(0.41, 0.014, 0.07, at=(0, 0.245+k*0.008, 0.57+k*0.105)) for k in range(3)]))

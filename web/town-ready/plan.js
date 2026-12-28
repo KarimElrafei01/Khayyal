@@ -34,11 +34,12 @@ export const BAYS = []; { let q = 1234; const u = () => (q = (q * 16807) % 21474
   const rows = [['A', MQ.rowA, 0, ['microbus', 'highvan', 'microbus', 'longvan', 'minivan', 'highvan']], ['B', MQ.rowB, Math.PI, ['highvan', 'microbus', 'minivan', 'microbus', 'longvan', 'microbus']], ['C', MQ.rowC, Math.PI, ['minibus', 'longvan', 'minivan', 'highvan', 'minivan', 'minibus']]];
   for (const [row, z, yaw, mix] of rows) { let x = MQ.bayX[0] + 1.4, i = 0; while (x < MQ.bayX[1] - 1) { if (u() > .2 || i < 2) BAYS.push({ row, id: mix[i % mix.length], x: x + (u() - .5) * .25, z: z + (u() - .5) * .7, yaw: yaw + (u() - .5) * .09, open: u() < .5 }); i++; x += 3.25 + u() * .5; } } }
 export const RIVER = { x0: -300, x1: -146, z0: -330, z1: 330, y: -3.2 };           // the promenade is x -146..-137.5, KERB high, with a stone parapet at x = -146
-export const PLAY = { x0: -406, x1: 371, z0: -177, z1: 225 };                     // outer limits; keep() below also stops him at the water, except on the bridge
+export const PLAY = { x0: -406, x1: 468, z0: -177, z1: 225 };                     // outer limits; keep() below also stops him at the water, except on the bridge
 export const keep = (x, z, o, free) => { x = Math.min(PLAY.x1, Math.max(PLAY.x0, x)); z = Math.min(PLAY.z1, Math.max(PLAY.z0, z));
-  if (x > 341 && (z < -23 || z > 51)) { if (x - 341 < Math.min(Math.abs(z + 23), Math.abs(z - 51))) x = 341; else z = z < -23 ? -23 : 51; }   // east of x 341 only the petrol station is open
+  if (z > 53 && x > 270) x = Math.max(298.6, x);   // the university campus, north of New Cairo (mods/guc), is open ground behind the open end of the north row
+  const campus = x > 296 && z > 51.4; if (!campus && x > 371) x = 371; if (!campus && x > 341 && (z < -23 || z > 51)) { if (x - 341 < Math.min(Math.abs(z + 23), Math.abs(z - 51))) x = 341; else z = z < -23 ? -23 : 51; }   // east of x 341 only the petrol station is open
   if (!free && x < -145.6 && x > -300.4) { if (Math.abs(z - 43) < 30) z = Math.min(49.6, Math.max(36.4, z)); else if (Math.abs(z - DECK.z) < 30) z = Math.min(DECK.z + 7.1, Math.max(DECK.z - 7.1, z)); else x = x > -222 ? -145.6 : -300.4; }
-  if (x <= -300.4 || x > 168) z = Math.min(51.4, z); else if (x < -117.9 || x > 151.4) z = Math.min(148.2, z); o.x = x; o.z = z; return o; };
+  if (campus) { z = Math.min(204.5, z); x = Math.min(464.5, x); } else if (x <= -300.4 || x > 168) z = Math.min(51.4, z); else if (x < -117.9 || x > 151.4) z = Math.min(148.2, z); o.x = x; o.z = z; return o; };
 export const ZONES = ['downtown', 'nile', 'old', 'brick'];
 // ---- New Cairo, along road 'newc' (x 311.5..328.5 with its pavements): no ordinary lots there, newcairo.js builds all of it
 export const NC = { x0: 181, x1: 372, z0: -196, z1: 70,

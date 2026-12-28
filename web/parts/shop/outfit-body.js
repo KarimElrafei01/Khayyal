@@ -106,6 +106,12 @@ export function cape(B, ctx, mat, o) {
   // how far each point may ever be from the shoulder above it, so speed can stretch nothing and nothing comes away
   const reach = new Float32Array(n); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) reach[id(i, j)] = D(id(i, j), i) * 1.015;
   const centre = new THREE.Vector3(), last = new THREE.Vector3(), vel = new THREE.Vector3(), inv = new THREE.Matrix4(), spine = B.rest('spine01');
+  // the delivery box behind him on the Talabat bike (mods/talabat): the cloth lies over it instead of through it
+  const boxM = new THREE.Matrix4(), boxI = new THREE.Matrix4(); let boxed = false;
+  // box space: bag .48 x .49 x .43, its rider side is +z; push a point out by the nearest of top, rider side and flanks
+  const unbox = k => { V.set(p[k], p[k + 1], p[k + 2]).applyMatrix4(boxI); if (!(abs(V.x) < .27 && V.y > -.05 && V.y < .515 && abs(V.z) < .25)) return;
+    const up = .515 - V.y, front = .25 - V.z, side = .27 - abs(V.x), m = min(up, front, side); if (m === up) V.y = .515; else if (m === front) V.z = .25; else V.x = V.x < 0 ? -.27 : .27;
+    V.applyMatrix4(boxM); [V.x, V.y, V.z].forEach((v, c) => { prev[k + c] += (v - prev[k + c]) * .5; p[k + c] = v; }); };
   const gather = () => {
     caps.length = 0;
     for (const [a, b, r, wide] of CAP) { V.setFromMatrixPosition(B.bone[a].matrixWorld); W.setFromMatrixPosition(B.bone[b].matrixWorld); if (wide) { side.setFromMatrixColumn(B.bone[a].matrixWorld, 0).normalize(); for (const s of [-wide, wide]) caps.push([V.x + side.x * s, V.y + side.y * s, V.z + side.z * s, W.x + side.x * s, W.y + side.y * s, W.z + side.z * s, r]); } else caps.push([V.x, V.y, V.z, W.x, W.y, W.z, r]); }
@@ -134,10 +140,12 @@ export function cape(B, ctx, mat, o) {
       if (by > 1.0 && by < 1.58 && abs(bx) < .26 && V.z > zmax && V.z < zmax + .3) { V.z = zmax; V.applyMatrix4(M); p[k] = V.x; p[k + 1] = V.y; p[k + 2] = V.z; }
       const dx = p[k] - pin[i * 3], dy = p[k + 1] - pin[i * 3 + 1], dz = p[k + 2] - pin[i * 3 + 2], L = sqrt(dx * dx + dy * dy + dz * dz), R = reach[id(i, j)];
       if (L > R) { const s = R / L; p[k] = pin[i * 3] + dx * s; p[k + 1] = pin[i * 3 + 1] + dy * s; p[k + 2] = pin[i * 3 + 2] + dz * s; }
+      if (boxed) unbox(k);
     }
   };
   mesh.update = dt => {
     mesh.visible = ctx.actor.visible; gather(); inv.copy(B.bone.spine01.matrixWorld).invert();
+    const tb = globalThis.KH_TALABAT; boxed = !!tb?.riding && !!tb.bike?.box; if (boxed) { tb.bike.set(tb.p, 0); /* talabat poses the bike in its own draw, after this one */ tb.bike.box.updateWorldMatrix(true, false); boxM.copy(tb.bike.box.matrixWorld); boxI.copy(boxM).invert(); }
     const { st } = ctx; flipW = st.flip > 0 && st.flip < .98 ? 1 : max(0, flipW - dt * 3.5); swingW = st.mode === 'swing' ? 1 : max(0, swingW - dt * 2);
     // carry the cloth along with him: only a little of his speed is left to stream it out behind
     centre.set(pin[(nx >> 1) * 3], pin[(nx >> 1) * 3 + 1], pin[(nx >> 1) * 3 + 2]);
@@ -145,6 +153,7 @@ export function cape(B, ctx, mat, o) {
     last.copy(centre);
     if (fresh || hypot(p[0] - pin[0], p[1] - pin[1], p[2] - pin[2]) > 1.5) { drop(); fresh = false; for (let i = 0; i < 60; i++) step(1 / 90); }
     acc = min(acc + dt, 5 / 90); while (acc >= 1 / 90) { step(1 / 90); acc -= 1 / 90; }
+    if (boxed) for (let k = (nx + 1) * 3; k < n * 3; k += 3) unbox(k); // the bike moves every frame, the cloth steps less often
     g.attributes.position.needsUpdate = true; g.computeVertexNormals();
   };
   mesh.reset = () => { fresh = true; };

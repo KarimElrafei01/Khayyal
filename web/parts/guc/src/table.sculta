@@ -1,0 +1,7 @@
+# square aluminium cafe table of the Platform: ribbed top with a rolled edge, one post, four splayed feet
+def _alu(m) = m | mat("metal_0", color=(0.76,0.78,0.80), metallic=0.9, roughness=0.34)
+topp = box(0.76,0.76,0.03, at=(0,0,0.725)) | bevel(vertical, 0.05, segs=3)
+top = _alu(topp)
+lines = union([box(0.68,0.008,0.004, at=(0,-0.3+k*0.06,0.742)) for k in range(11)]) | mat("metal_1", color=(0.55,0.57,0.6), metallic=0.9, roughness=0.45)
+post = _alu(cyl(0.032, 0.69, segs=10, z0=0.03))
+feet = _alu(union([box(0.34,0.05,0.028, at=(0.17*cos(pi/4+i*pi/2), 0.17*sin(pi/4+i*pi/2), 0.03), rot=(0,0,45+i*90)) for i in range(4)]))
